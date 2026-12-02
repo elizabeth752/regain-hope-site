@@ -21,7 +21,8 @@ const faqs = [
 ];
 const strip = (h) => h.replace(/<[^>]+>/g, '');
 const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: strip(f.a) } })) };
-const pageSchema = { '@context': 'https://schema.org', '@type': 'MedicalWebPage', name: 'Benzodiazepine Detox in Los Angeles', about: { '@type': 'MedicalCondition', name: 'Benzodiazepine Use Disorder' }, reviewedBy: { '@type': 'Person', name: 'Mileidys Gomez Gonzalez, MD' } };
+const breadcrumbSchema = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.regainhopedetox.com/' }, { '@type': 'ListItem', position: 2, name: 'What We Treat', item: 'https://www.regainhopedetox.com/what-we-treat/' }, { '@type': 'ListItem', position: 3, name: 'Benzo Detox', item: 'https://www.regainhopedetox.com/what-we-treat/benzodiazepines/' }] };
+const pageSchema = { '@context': 'https://schema.org', '@type': 'MedicalWebPage', name: 'Benzodiazepine Detox in Los Angeles', about: { '@type': 'MedicalCondition', name: 'Benzodiazepine Use Disorder' }, reviewedBy: { '@type': 'Person', name: 'Mileidys Gomez Gonzalez, MD', url: 'https://www.regainhopedetox.com/about-us/team/' }, url: 'https://www.regainhopedetox.com/what-we-treat/benzodiazepines/', inLanguage: 'en-US', lastReviewed: '2026-12-01', dateModified: '2026-12-01' };
 
 const continuum = [
   ['detox', 'Medically Supervised Taper', 'A carefully managed step-down, monitored 24/7.', '/programs/medical-detox/'],
@@ -34,8 +35,8 @@ const GBP = 'https://maps.app.goo.gl/S3YvacbqJG8mVm457';
 ---
 <Layout
   title="Benzo Detox in Los Angeles | Regain Hope Detox and Recovery Center"
-  description="Benzo detox in the Los Angeles area, with physicians who taper you off Xanax, Klonopin, Ativan or Valium safely. Benzo withdrawal can be dangerous. We verify PPO benefits."
-  schema={[pageSchema, faqSchema]}
+  description="Benzo detox in Los Angeles: a physician-led taper off Xanax, Klonopin, Ativan or Valium, with care in Spanish and Korean. We verify your PPO benefits."
+  schema={[pageSchema, faqSchema, breadcrumbSchema]}
 >
   <Hero
     variant="form"

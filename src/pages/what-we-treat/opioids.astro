@@ -28,11 +28,12 @@ const faqs = [
 ];
 const strip = (h) => h.replace(/<[^>]+>/g, '');
 const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: strip(f.a) } })) };
+const breadcrumbSchema = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.regainhopedetox.com/' }, { '@type': 'ListItem', position: 2, name: 'What We Treat', item: 'https://www.regainhopedetox.com/what-we-treat/' }, { '@type': 'ListItem', position: 3, name: 'Fentanyl & Opioid Detox', item: 'https://www.regainhopedetox.com/what-we-treat/opioids/' }] };
 const pageSchema = {
   '@context': 'https://schema.org', '@type': 'MedicalWebPage',
   name: 'Fentanyl & Opioid Detox in Los Angeles',
   about: [{ '@type': 'MedicalCondition', name: 'Fentanyl withdrawal' }, { '@type': 'MedicalCondition', name: 'Opioid Use Disorder' }],
-  reviewedBy: { '@type': 'Person', name: 'Mileidys Gomez Gonzalez, MD' },
+  reviewedBy: { '@type': 'Person', name: 'Mileidys Gomez Gonzalez, MD', url: 'https://www.regainhopedetox.com/about-us/team/' }, url: 'https://www.regainhopedetox.com/what-we-treat/opioids/', inLanguage: 'en-US', lastReviewed: '2026-12-01', dateModified: '2026-12-01',
 };
 
 const timeline = [
@@ -59,8 +60,8 @@ const NIDA = 'https://nida.nih.gov/research-topics/opioids';
 ---
 <Layout
   title="Fentanyl Detox in Los Angeles | Regain Hope Detox and Recovery Center"
-  description="Medical fentanyl and opioid detox in Burbank, serving Los Angeles. How withdrawal feels, how long it lasts, medications that help, and what comes next."
-  schema={[pageSchema, faqSchema]}
+  description="Fentanyl detox in Los Angeles with physicians on site daily: the withdrawal timeline, medications that help, and care in Spanish and Korean. PPO accepted."
+  schema={[pageSchema, faqSchema, breadcrumbSchema]}
 >
   <Hero
     variant="form"
