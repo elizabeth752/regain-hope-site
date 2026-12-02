@@ -130,6 +130,24 @@ const jsonld = [org, ...(schema ? (Array.isArray(schema) ? schema : [schema]) : 
   <main id="main">
     <slot />
   </main>
+  {/* Mobile: the hero verify form lives here, at the bottom of the page, not over the hero (Elizabeth, 2026-12-01). */}
+  <section id="verify" class="mobile-form-slot" aria-label="Verify your insurance"><div class="container"></div></section>
+  <script is:inline>
+    (function () {
+      var wrap = document.querySelector('.hero--form .hero-form-wrap');
+      var slot = document.querySelector('#verify .container');
+      var home = document.querySelector('.hero--form .container');
+      if (!wrap || !slot || !home) return;
+      var mq = window.matchMedia('(max-width: 880px)');
+      function place() {
+        var target = mq.matches ? slot : home;
+        if (wrap.parentNode !== target) target.appendChild(wrap);
+        document.documentElement.classList.toggle('has-mobile-form', mq.matches);
+      }
+      place();
+      if (mq.addEventListener) mq.addEventListener('change', place); else mq.addListener(place);
+    })();
+  </script>
   <Footer />
   <!-- Floating Google reviews badge (sitewide, bottom-left) -->
   <a class="grbadge" href={googleUrl} target="_blank" rel="noopener"><span class="sr-only">Google rating: </span>
