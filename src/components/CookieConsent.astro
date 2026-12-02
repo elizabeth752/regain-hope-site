@@ -12,6 +12,7 @@
     <button type="button" class="cc__toggle" data-cc="toggle" aria-expanded="false" aria-controls="cc-more">Details</button>
   </div>
   <div class="cc__body" id="cc-more" hidden>
+    <p class="cc__note" data-cc-gpc role="note" hidden>We detected a Global Privacy Control signal from your browser, so advertising cookies stay off.</p>
     <p>We use cookies and similar technologies to run this website and keep it secure, understand how it is used, and measure our outreach. Analytics and advertising tools stay off until you accept them with Accept All or Customize. You can change your choice at any time from Cookie Preferences.</p>
     <p><button type="button" class="cc__inline" data-cookie-dns>Do Not Sell or Share My Personal Information</button></p>
     <details>
@@ -20,8 +21,8 @@
       <p>Because we provide behavioral health services, we take privacy seriously. We do not intend to use this website to collect or disclose information about an individual's health or treatment needs through advertising technologies. We take steps to manage tracking technologies in accordance with applicable privacy requirements.</p>
       <p>You can change your choice at any time from "Cookie Preferences" at the bottom of every page. California residents may have additional privacy rights, including the right to opt out of the sale or sharing of personal information. If your browser sends a Global Privacy Control signal, we treat it as that opt-out. See our <a href="/privacy/">Privacy Policy</a>, <a href="/notice-of-privacy-practices/">Notice of Privacy Practices</a> and <a href="/your-privacy-choices/">Your Privacy Choices</a>.</p>
     </details>
+    <button type="button" class="cc__btn cc__btn--ghost cc__btn--block" data-cc="customize">Customize</button>
   </div>
-  <p class="cc__note" data-cc-gpc role="note" hidden>We detected a Global Privacy Control signal from your browser, so advertising cookies stay off.</p>
   <p class="cc__note" data-cc-note role="status" hidden></p>
   <fieldset class="cc__prefs" hidden>
     <legend>Cookie preferences</legend>
@@ -30,7 +31,6 @@
     <label><input type="checkbox" name="advertising" /> <span><strong>Advertising</strong> Measures the performance of our advertising.</span></label>
   </fieldset>
   <div class="cc__actions">
-    <button type="button" class="cc__btn cc__btn--ghost" data-cc="customize">Customize</button>
     <button type="button" class="cc__btn cc__btn--ghost" data-cc="save" hidden>Save My Preferences</button>
     <button type="button" class="cc__btn" data-cc="reject">Reject All</button>
     <button type="button" class="cc__btn" data-cc="accept">Accept All</button>
@@ -121,6 +121,7 @@
   #cc-banner .cc__title { margin: 0; font: 600 17px/1.25 var(--serif); color: var(--title); }
   #cc-banner .cc__toggle { flex: none; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
   #cc-banner .cc__body[hidden] { display: none !important; }
+  #cc-banner .cc__btn--block { display: block; width: 100%; margin: 2px 0 12px; }
   #cc-banner .cc__body p { margin: 0 0 10px; }
   #cc-banner .cc__body a { text-decoration: underline; text-underline-offset: 3px; }
   #cc-banner details { margin: 0 0 12px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
