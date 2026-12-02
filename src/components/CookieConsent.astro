@@ -7,8 +7,11 @@
 // event. Turning analytics or advertising off also deletes the _ga / _gcl_ cookies. Defaults: ConsentDefaults.astro.
 ---
 <div id="cc-banner" class="cc" role="dialog" aria-modal="false" aria-labelledby="cc-title" tabindex="-1" hidden>
-  <p id="cc-title" class="cc__title">Cookies and Tracking Technologies</p>
-  <div class="cc__body">
+  <div class="cc__head">
+    <p id="cc-title" class="cc__title">Cookies and Tracking Technologies</p>
+    <button type="button" class="cc__toggle" data-cc="toggle" aria-expanded="false" aria-controls="cc-more">Details</button>
+  </div>
+  <div class="cc__body" id="cc-more" hidden>
     <p>We use cookies and similar technologies to run this website and keep it secure, understand how it is used, and measure our outreach. Analytics and advertising tools stay off until you accept them with Accept All or Customize. You can change your choice at any time from Cookie Preferences.</p>
     <p><button type="button" class="cc__inline" data-cookie-dns>Do Not Sell or Share My Personal Information</button></p>
     <details>
@@ -114,7 +117,10 @@
     padding: 22px 22px 18px; background: #fff; color: var(--ink); border: 1px solid #e6d9c2; border-radius: var(--radius);
     box-shadow: 0 10px 40px rgba(42, 20, 48, .28); font-size: 14px; line-height: 1.55; text-align: left;
   }
-  #cc-banner .cc__title { margin: 0 0 10px; font: 600 20px/1.25 var(--serif); color: var(--title); }
+  #cc-banner .cc__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 12px; }
+  #cc-banner .cc__title { margin: 0; font: 600 17px/1.25 var(--serif); color: var(--title); }
+  #cc-banner .cc__toggle { flex: none; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  #cc-banner .cc__body[hidden] { display: none !important; }
   #cc-banner .cc__body p { margin: 0 0 10px; }
   #cc-banner .cc__body a { text-decoration: underline; text-underline-offset: 3px; }
   #cc-banner details { margin: 0 0 12px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
@@ -129,9 +135,9 @@
   #cc-banner .cc__prefs input { flex: none; width: 16px; height: 16px; margin: 4px 0 0; accent-color: var(--caoba); }
   #cc-banner .cc__prefs strong { display: block; font-weight: 600; }
   #cc-banner .cc__actions { display: flex; flex-wrap: wrap; gap: 8px; }
-  #cc-banner .cc__btn { flex: 1 1 0; min-width: 110px; height: 45px; padding: 0 14px; border: 2px solid var(--caoba); border-radius: 10px; background: var(--caoba); color: #fff; font: 600 14px/1 var(--sans); cursor: pointer; }
+  #cc-banner .cc__btn { flex: 1 1 0; min-width: 0; height: 45px; padding: 0 10px; border: 2px solid var(--caoba); border-radius: 10px; background: var(--caoba); color: #fff; font: 600 14px/1 var(--sans); cursor: pointer; }
   #cc-banner .cc__btn:hover { background: var(--blue-deep); border-color: var(--blue-deep); }
-  #cc-banner .cc__btn--ghost { flex-basis: 100%; background: transparent; color: var(--caoba); }
+  #cc-banner .cc__btn--ghost { background: transparent; color: var(--caoba); }
   #cc-banner .cc__btn--ghost:hover { background: var(--caoba-soft); color: var(--caoba); border-color: var(--caoba); }
   #cc-banner .cc__inline { padding: 0; border: 0; background: none; text-align: left; color: var(--caoba); text-decoration: underline; text-underline-offset: 3px; font: 500 14px/1.55 var(--sans); cursor: pointer; }
   #cc-banner:focus { outline: none; }
@@ -140,3 +146,18 @@
   /* Room for the floating Google badge, and for the banner while it is open: neither covers a footer link. */
   footer { padding-bottom: max(104px, calc(26px + var(--cc-clear, 0px))); }
 </style>
+
+<script is:inline>
+  // The notice text is collapsed behind "Details" so the banner never covers the page (ClickUp 1dfm34y9vd9);
+  // the title and the consent buttons stay visible at all times.
+  (function () {
+    var t = document.querySelector('#cc-banner [data-cc="toggle"]'), more = document.getElementById("cc-more");
+    if (!t || !more) return;
+    t.addEventListener("click", function () {
+      var open = more.hidden;
+      more.hidden = !open;
+      t.setAttribute("aria-expanded", open ? "true" : "false");
+      t.textContent = open ? "Hide details" : "Details";
+    });
+  })();
+</script>
