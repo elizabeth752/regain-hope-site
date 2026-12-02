@@ -260,7 +260,7 @@ footer a{color:#cfc3b5;display:block;padding:4px 0;} footer a:hover{color:var(--
 
 /* hero verify form */
 .hero-form{background:var(--paper);border-radius:16px;padding:28px 26px;box-shadow:var(--shadow-lg);}
-.hero-form h3{font-size:22px;margin-bottom:4px;color:var(--title);}
+.hero-form h3{font-size:22px;margin-bottom:16px;color:var(--title);}
 .hero-form .fsub{font-size:13.5px;color:var(--muted);margin-bottom:16px;}
 .hero-form .frow{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
 .hero-form label{display:block;font-size:12px;font-weight:600;color:var(--ink);margin:0 0 4px;}
