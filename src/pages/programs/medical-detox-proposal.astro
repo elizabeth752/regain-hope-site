@@ -1,0 +1,162 @@
+---
+// PROPOSAL (noindex, out of sitemap): design and layout pass for review.
+// On approval this content moves into the official URL and this page is deleted with a 301 to it.
+import Layout from '../../layouts/Layout.astro';
+import TeamStrip from '../../components/TeamStrip.astro';
+import Hero from '../../components/Hero.astro';
+import ReviewsStrip from '../../components/ReviewsStrip.astro';
+import ImageFeature from '../../components/ImageFeature.astro';
+import InsuranceBanner from '../../components/InsuranceBanner.astro';
+import Icon from '../../components/Icon.astro';
+import NoOrphans from '../../components/NoOrphans.astro';
+
+const faqs = [
+  { q: 'What is medical detox?', a: 'Medical detox is the first stage of addiction treatment: clearing alcohol or drugs from your body while physicians and nurses manage withdrawal with medication and monitoring. The goal is to get you through withdrawal safely and as comfortably as possible, so you are physically stable before therapy begins. At Regain Hope, detox leads directly into <a href="/programs/residential-treatment/">residential treatment</a> in the same home, and your physician can start <a href="/programs/medication-assisted-treatment/">medication-assisted treatment</a> before you leave detox.' },
+  { q: 'How long does medical detox take?', a: 'Most people stay 5 to 10 days. The length depends on the substance, how long and how much you have been using, and your overall health. Alcohol and short-acting opioids tend to take less time, while <a href="/what-we-treat/benzodiazepines/">benzodiazepines</a> often need a slow taper and <a href="/what-we-treat/opioids/">fentanyl</a> can take longer to clear. Your physician sets the length of your stay after examining you and adjusts it as you progress.' },
+  { q: 'Is medical detox safe if I have diabetes or high blood pressure?', a: 'Yes, and it is the safest way to detox with those conditions, because withdrawal can push blood sugar and blood pressure out of range. Our lead physician is trained in internal and family medicine, so your other conditions are checked every day alongside withdrawal. Bring your current medications in their original bottles; see <a href="/admissions/what-to-bring/">what to bring</a> for the full list.' },
+  { q: 'Can I call at night or on a weekend?', a: 'Yes. You can reach us any time, day or night, including weekends and holidays, and once you arrive your detox is supervised around the clock. If you are calling for a family member, our <a href="/admissions/for-families/">guide for families</a> explains how to start the conversation and what admission looks like. You can also read <a href="/admissions/what-to-expect/">what to expect</a> from the first call to your first day.' },
+  { q: 'Do you offer detox in Spanish or Korean?', a: 'Yes. Our lead physician, Dr. Gomez, speaks Spanish as a native language, so detox, and the conversations with your family, can happen entirely in Spanish. We also offer Korean-language support for patients and families. Learn more about <a href="/who-we-help/spanish-speaking/">care in Spanish</a> and <a href="/who-we-help/korean-speaking/">care in Korean</a>.' },
+  { q: 'Does my PPO insurance cover medical detox?', a: 'Many PPO plans cover medical detox, including at out-of-network providers like Regain Hope. We check your benefits for free and explain what your plan pays and what your share might be before you commit. See the <a href="/insurance/">insurance plans we work with</a>, or <a href="/admissions/verify-insurance/">verify your insurance</a> now.' },
+  { q: 'Will medication be used to help with withdrawal?', a: 'Yes. Physicians use FDA-approved medications to ease nausea, anxiety, insomnia and cravings, and to prevent dangerous withdrawal from alcohol and benzodiazepines. For opioid and alcohol use, our physicians lead with naltrexone, including the monthly <a href="/blog/vivitrol-shot-how-it-works-and-how-long-it-lasts/">Vivitrol injection</a>, which is non-narcotic, and we offer it before you leave our care. Learn more about <a href="/programs/medication-assisted-treatment/">medication-assisted treatment</a>.' },
+  { q: 'What happens after detox?', a: 'Detox treats the body; recovery comes next. Most patients continue into <a href="/programs/residential-treatment/">residential treatment</a> in the same home, with therapy for the anxiety, depression or trauma that often sits underneath addiction through <a href="/programs/dual-diagnosis-treatment/">dual diagnosis care</a>. Before you leave, we build a <a href="/programs/continuing-care/">continuing care plan</a> so you are not discharged into the same situation you came from.' },
+];
+const strip = (h) => h.replace(/<[^>]+>/g, '');
+const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: strip(f.a) } })) };
+const breadcrumbSchema = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.regainhopedetox.com/' }, { '@type': 'ListItem', position: 2, name: 'Programs', item: 'https://www.regainhopedetox.com/programs/' }, { '@type': 'ListItem', position: 3, name: 'Medical Detox', item: 'https://www.regainhopedetox.com/programs/medical-detox/' }] };
+const pageSchema = { '@context': 'https://schema.org', '@type': 'MedicalWebPage', name: 'Medically Supervised Detox in Los Angeles', about: { '@type': 'MedicalTherapy', name: 'Medical Detoxification' }, reviewedBy: { '@type': 'Person', name: 'Mileidys Gomez Gonzalez, MD', url: 'https://www.regainhopedetox.com/about-us/team/' }, url: 'https://www.regainhopedetox.com/programs/medical-detox/', inLanguage: 'en-US', lastReviewed: '2026-12-01', dateModified: '2026-12-01' };
+const onSite = [
+  ['stethoscope', 'Daily physician visits', 'Your doctor checks your vitals, withdrawal symptoms and sleep, and changes your medication the same day if you need it.'],
+  ['clock', 'Monitoring around the clock', 'Symptoms are tracked day and night, so a hard night is caught early, not the next morning.'],
+  ['mat', 'Medication-assisted detox', 'FDA-approved medications ease nausea, anxiety, insomnia and cravings, and treat dangerous withdrawal before it starts.'],
+  ['home', 'A family-run home in Burbank', 'A small, private setting with home-cooked meals, where the team knows you by name.'],
+];
+const substances = [
+  ['alcohol', 'Alcohol', 'Alcohol withdrawal can cause seizures and delirium tremens, so it is one of the most important detoxes to do with a doctor. Learn about <a href="/what-we-treat/alcohol/">alcohol detox in Los Angeles</a>.'],
+  ['opioids', 'Fentanyl and other opioids', 'Comfort medications keep opioid withdrawal manageable, so you are not pushed back to using just to make it stop, and your physician can start non-narcotic naltrexone, including Vivitrol, once you are ready. Learn about <a href="/what-we-treat/opioids/">fentanyl detox in Los Angeles</a>.'],
+  ['benzodiazepines', 'Benzodiazepines', 'Stopping Xanax, Klonopin or Valium suddenly can be dangerous. Our physicians taper you slowly and safely. Learn about <a href="/what-we-treat/benzodiazepines/">benzo detox in Los Angeles</a>.'],
+  ['stimulants', 'Meth and cocaine', 'Stimulant withdrawal brings exhaustion, depression and strong cravings, which we treat with medical and psychiatric support. Learn about <a href="/what-we-treat/stimulants/">meth detox in Los Angeles</a>.'],
+  ['prescription', 'Kratom', 'Kratom withdrawal looks a lot like opioid withdrawal and is treated the same careful way. Learn about <a href="/what-we-treat/kratom/">kratom detox</a>.'],
+];
+---
+<Layout
+  title="Medically Supervised Detox in Los Angeles | Regain Hope Detox and Recovery Center"
+  description="Medically supervised detox in Los Angeles, with physicians on site daily. Care in English, Spanish and Korean, and we verify your PPO benefits for free."
+  schema={[pageSchema, faqSchema, breadcrumbSchema]}
+  noindex={true}
+>
+  <!-- HERO (money page → consistent regain-03 bg + insurance form) -->
+  <Hero
+    variant="form"
+    title="Medically Supervised Detox in Los Angeles"
+    lead="Detox is safest with doctors who are actually there. At Regain Hope Detox and Recovery Center in Burbank, two physicians see you in person every day, easing withdrawal with proven medications in a private, home-like setting."
+    byline="Mileidys Gomez Gonzalez, MD"
+  />
+
+  <div class="trust"><div class="container">
+    <span><span class="star">★</span> 5.0 on Google</span><span class="sep">|</span><span>Joint Commission Accredited</span><span class="sep">|</span><span>California DHCS Licensed</span><span class="sep">|</span><span>Two physicians on-site daily</span>
+  </div></div>
+
+  <!-- 1. Doctors on site: text + what each day includes -->
+  <section><div class="container"><div class="dx-split">
+    <div class="rich">
+      <h2>Physicians on site every day</h2>
+      <p><b>Medically supervised detox means a physician who examines you, adjusts your medication and is in the building while you go through withdrawal.</b> At Regain Hope, that is how every day of detox works. Our two physician-owners see each patient in person daily, and psychiatry and therapy happen face to face as well.</p>
+      <p>If you are scared to do this alone, you won't be. Many people who call us have tried to quit on their own before. Detox with a doctor beside you is a different experience.</p>
+    </div>
+    <ul class="dx-stack" style="list-style:none;padding:0;margin:0;">
+      {onSite.map(([ic, t, d]) => (<li class="dx-card"><span class="ic"><Icon name={ic} /></span><p><b>{t}</b>{d}</p></li>))}
+    </ul>
+  </div></div></section>
+
+  <!-- MODULE: Reviews -->
+  <ReviewsStrip />
+
+  <!-- 2. What medical detox is and what to expect -->
+  <section><div class="container"><div class="dx-wide rich">
+    <h2>What happens during medical detox</h2>
+    <p><b>Medical detox is the process of safely clearing drugs or alcohol from your body while a medical team manages withdrawal with medication and monitoring.</b> It is the first step of treatment: it stabilizes you physically so the work of recovery can begin. Withdrawal from alcohol, benzodiazepines and opioids can be dangerous, which is why detox should not be done alone.</p>
+    <p>Most people stay 5 to 10 days. Alcohol and short-acting opioids tend to take less time, while benzodiazepines and fentanyl can take longer. Your physician sets the length of your stay after examining you and adjusts it as you progress.</p>
+    <div class="timeline" style="margin:36px 0 8px;">
+      <div class="tl"><div class="dot"></div><div class="d">Day 1</div><p>Intake with a physician: history, exam, labs and a review of every medication you take</p></div>
+      <div class="tl"><div class="dot"></div><div class="d">Days 1 to 3</div><p>Withdrawal usually peaks; medications are started and adjusted to keep you safe and comfortable</p></div>
+      <div class="tl"><div class="dot"></div><div class="d">Days 3 to 7</div><p>Symptoms ease, sleep and appetite return, and you begin therapy</p></div>
+      <div class="tl"><div class="dot"></div><div class="d">Days 5 to 10</div><p>You step into residential treatment or a continuing care plan</p></div>
+    </div>
+    <div class="dx-note"><p>Before you leave detox, your physician can start <a href="/programs/medication-assisted-treatment/">medication-assisted treatment</a>, including Vivitrol, to protect your recovery, and most patients continue into <a href="/programs/residential-treatment/">residential treatment</a> in the same home.</p></div>
+  </div></div></section>
+
+  <!-- 3. Medical detox by substance: one card per substance -->
+  <section class="bg-cream"><div class="container">
+    <div class="sec-head dx-head"><h2>Detox for alcohol, opioids, benzos and more</h2></div>
+    <ul class="dx-cards dx-cards--3">
+      {substances.map(([ic, t, d]) => (<li><div class="dx-card"><span class="ic"><Icon name={ic} /></span><p><b>{t}</b><Fragment set:html={d} /></p></div></li>))}
+      <li><div class="dx-card"><span class="ic"><Icon name="polysubstance" /></span><p><b>Polysubstance</b>Using more than one substance changes how detox has to be planned. Learn about <a href="/what-we-treat/polysubstance/">polysubstance detox</a>.</p></div></li>
+    </ul>
+  </div></section>
+
+  <!-- 4. Other health conditions: text + conditions panel -->
+  <section><div class="container"><div class="dx-split">
+    <div class="rich">
+      <h2>Safe detox with diabetes, high blood pressure or other health conditions</h2>
+      <p><b>Withdrawal puts real strain on the body. If you live with diabetes, high blood pressure, or a heart or lung condition, that strain is exactly why detox needs a doctor.</b> Blood sugar can swing, blood pressure can spike, and some withdrawal medications interact with the medicines you already take.</p>
+      <p>Our lead physician is trained in internal and family medicine, so your other conditions are managed every day alongside withdrawal, not set aside until after.</p>
+    </div>
+    <div class="dx-panel">
+      <ul class="dx-checks dx-checks--1">
+        {['Diabetes and blood sugar control', 'High blood pressure', 'COPD and other lung conditions', 'Heart failure'].map((c) => (<li class="dx-check"><span class="ic"><Icon name="check" size={16} /></span>{c}</li>))}
+      </ul>
+      <p>Bring your current medications with you. Your physician reviews each one at intake and keeps your regular treatment going while you detox.</p>
+    </div>
+  </div></div></section>
+
+  <!-- MODULE: Insurance banner -->
+  <InsuranceBanner />
+
+  <!-- 5. Spanish and Korean: one card per language -->
+  <section><div class="container"><div class="rich">
+    <h2>Detox care in Spanish and Korean</h2>
+    <p>Detox means describing how you feel, sometimes hour by hour, and making decisions with your family. That is easier in your own language. Our lead physician, Dr. Gomez, speaks Spanish as a native language, and we offer Korean-language support for patients and families, close to Koreatown, Glendale and the Valley.</p>
+    <div class="dx-lang">
+      <div class="dx-lang-card" lang="es"><span class="ic"><Icon name="chat" /></span><h3>Desintoxicación médica en español en Los Ángeles</h3><p>Si usted o un ser querido necesita dejar el alcohol o las drogas, puede hacer la desintoxicación con médicos que hablan su idioma. La Dra. Gomez y nuestro equipo le atienden en español todos los días, y su familia puede participar en cada paso. <a href="/who-we-help/spanish-speaking/">Atención en español</a>.</p></div>
+      <div class="dx-lang-card" lang="ko"><span class="ic"><Icon name="chat" /></span><h3>로스앤젤레스 한국어 의료 해독 치료</h3><p>술이나 약물을 끊는 과정은 혼자 감당하기 어렵습니다. 리게인 호프에서는 매일 의사가 직접 진료하며, 한국어 지원을 통해 환자분과 가족분들이 편안하게 상담하실 수 있습니다. <a href="/who-we-help/korean-speaking/">한국어 지원 안내</a>.</p></div>
+    </div>
+  </div></div></section>
+
+  <!-- 6. 24 hours and how long -->
+  <ImageFeature
+    bg="cream"
+    image="/images/stock/therapy-session.webp"
+    alt="A person resting comfortably during medically supervised detox"
+    side="left"
+    title="Care around the clock, from the first call"
+    body="Withdrawal does not keep office hours, and neither do we. You can reach our team any time, day or night, and once you arrive, your detox is supervised around the clock by people who know your history and your plan."
+    points={[['stethoscope', 'Supervised around the clock'], ['mat', 'Medication to ease symptoms'], ['heart', 'A calm, home-like setting']]}
+  />
+
+  <!-- 7. PPO -->
+  <section><div class="container"><div class="dx-callout">
+    <span class="ic"><Icon name="shield" size={26} /></span>
+    <div class="rich">
+      <h2>Using your PPO insurance for detox</h2>
+      <p><b>Many PPO plans cover medical detox, including at out-of-network providers like Regain Hope.</b> We check your benefits for free and explain what your plan pays and what your share might be before you commit to anything.</p>
+      <p>If you are not sure what your plan covers, that is exactly what the call is for. <a href="/admissions/verify-insurance/">Verify your insurance</a> or call us, and we will walk you through it.</p>
+    </div>
+  </div></div></section>
+
+  <TeamStrip bg="cream" />
+
+  <!-- 8. FAQ -->
+  <section><div class="container">
+    <div class="sec-head"><h2>Medical detox FAQs</h2></div>
+    <div class="faqwrap">{faqs.map((f, i) => (<details open={i === 0}><summary>{f.q}</summary><p set:html={f.a} /></details>))}</div>
+  </div></section>
+
+  <!-- CTA -->
+  <section class="ctaband"><div class="container">
+    <h2>Detox can start today</h2>
+    <p>The hardest part is the first call, and it's free, confidential, and answered by people who care.</p>
+    <div class="hero-cta" style="justify-content:center;"><a href="/admissions/verify-insurance/" class="btn btn-gold">Verify Your Insurance</a></div>
+  </div></section>
+
+  <NoOrphans />
+</Layout>
