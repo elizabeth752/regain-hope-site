@@ -1,0 +1,238 @@
+---
+// PROPOSAL (noindex, out of sitemap): design and layout pass for review.
+// On approval this content moves into the official URL and this page is deleted with a 301 to it.
+import Layout from '../../layouts/Layout.astro';
+import TeamStrip from '../../components/TeamStrip.astro';
+import Reviews from '../../components/Reviews.astro';
+import Hero from '../../components/Hero.astro';
+import Icon from '../../components/Icon.astro';
+import NoOrphans from '../../components/NoOrphans.astro';
+import ImageFeature from '../../components/ImageFeature.astro';
+import HomeNotClinic from '../../components/HomeNotClinic.astro';
+import InsuranceBanner from '../../components/InsuranceBanner.astro';
+
+const FDA = 'https://www.fda.gov/drugs/drug-safety-and-availability/fda-requiring-boxed-warning-updated-improve-safe-use-benzodiazepine-drug-class';
+const faqs = [
+  { q: 'Can you die from benzo withdrawal?', a: 'It can happen, which is why benzos should never be stopped suddenly. The FDA warns that stopping abruptly or cutting the dose too fast can cause life-threatening withdrawal reactions, including seizures. The risk is highest after long, high-dose use, or when alcohol is also involved. A gradual taper under <a href="/programs/medical-detox/">medical supervision</a>, with monitoring around the clock, is how that risk is managed.' },
+  { q: 'How long does benzo withdrawal last?', a: 'It depends on the medication, the dose and how long you have taken it. With short-acting benzos like Xanax or Ativan, symptoms can start within about a day of the last dose; with long-acting ones like Valium or Klonopin, they may not start for several days. A safe taper usually takes longer than other detoxes, and some people have lingering anxiety or sleep problems for weeks or months afterward, which the FDA calls protracted withdrawal. Your physician sets the pace and adjusts it as you go.' },
+  { q: 'What does benzo withdrawal feel like?', a: 'Many people describe it as their original anxiety coming back much stronger: racing thoughts, panic, insomnia, irritability, shaking, sweating, a pounding heart, muscle tension, and sensitivity to light and sound. In severe cases it can cause hallucinations or seizures. A slow taper keeps these symptoms far milder than stopping all at once.' },
+  { q: 'What helps with benzo withdrawal?', a: 'The most important thing is a slow, physician-managed taper, so your nervous system has time to adjust. There is no FDA-approved medication specifically for benzo addiction, so care also focuses on sleep, nutrition, calm surroundings, and therapy and coping skills for the anxiety underneath, through our <a href="/programs/dual-diagnosis-treatment/">dual diagnosis care</a>.' },
+  { q: 'Which benzodiazepines do you treat?', a: 'We treat dependence on alprazolam (Xanax), clonazepam (Klonopin), lorazepam (Ativan), diazepam (Valium) and other benzodiazepines, including dependence that started with a legitimate prescription. Learn more about <a href="/what-we-treat/prescription-drugs/">prescription drug detox</a>.' },
+  { q: 'Can I detox from benzos and alcohol or opioids at the same time?', a: 'Yes, and it is one of the most important reasons to detox with physicians. Alcohol and benzo withdrawal both carry a risk of seizures, and benzos taken with opioids raise the risk of overdose. Our physicians plan for every substance from the first day. See <a href="/what-we-treat/alcohol/">alcohol detox</a> and <a href="/what-we-treat/opioids/">fentanyl and opioid detox</a>.' },
+  { q: 'What about the anxiety I was taking them for?', a: 'We treat it directly. Benzos are usually prescribed for anxiety, panic or insomnia, so our <a href="/programs/dual-diagnosis-treatment/">dual diagnosis care</a> treats the anxiety alongside the taper, with therapy, coping skills and better sleep, so you have something that works once you are off the medication.' },
+  { q: 'Does insurance cover benzo detox?', a: 'Many PPO plans cover benzo detox and treatment, including at out-of-network providers like Regain Hope. We verify your benefits for free and explain your costs before you commit. See the <a href="/insurance/">insurance plans we work with</a>, or <a href="/admissions/verify-insurance/">verify your insurance</a> now.' },
+];
+const strip = (h) => h.replace(/<[^>]+>/g, '');
+const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: strip(f.a) } })) };
+const breadcrumbSchema = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.regainhopedetox.com/' }, { '@type': 'ListItem', position: 2, name: 'What We Treat', item: 'https://www.regainhopedetox.com/what-we-treat/' }, { '@type': 'ListItem', position: 3, name: 'Benzo Detox', item: 'https://www.regainhopedetox.com/what-we-treat/benzodiazepines/' }] };
+const pageSchema = { '@context': 'https://schema.org', '@type': 'MedicalWebPage', name: 'Benzodiazepine Detox in Los Angeles', about: { '@type': 'MedicalCondition', name: 'Benzodiazepine Use Disorder' }, reviewedBy: { '@type': 'Person', name: 'Mileidys Gomez Gonzalez, MD', url: 'https://www.regainhopedetox.com/about-us/team/' }, url: 'https://www.regainhopedetox.com/what-we-treat/benzodiazepines/', inLanguage: 'en-US', lastReviewed: '2026-12-01', dateModified: '2026-12-01' };
+
+const continuum = [
+  ['detox', 'Medically Supervised Taper', 'A carefully managed step-down, monitored 24/7.', '/programs/medical-detox/'],
+  ['home', 'Residential Treatment', 'Therapy and skills while your nervous system rebalances.', '/programs/residential-treatment/'],
+  ['dual', 'Dual-Diagnosis Care', 'Treating the anxiety or insomnia the benzos were prescribed for.', '/programs/dual-diagnosis-treatment/'],
+  ['heart', 'Continuing Care', 'Relapse prevention + personal follow-up.', '/programs/continuing-care/'],
+];
+const signs = [
+  'Needing higher doses for the same effect',
+  'Using more than prescribed or running out early',
+  'Anxiety or panic that returns worse between doses (rebound)',
+  'Failed attempts to cut back',
+  'Doctor-shopping or buying benzos illicitly',
+  'Withdrawal symptoms (shakiness, insomnia, agitation) when a dose is missed',
+];
+const taper = [
+  ['clipboard', 'A plan built on your history', 'Your physician looks at which benzo you take, your dose, how long you have taken it, and anything else you use, before setting the first step.'],
+  ['stethoscope', 'Adjusted in person, every day', 'Our physicians see you daily and slow the taper if symptoms flare, instead of holding to a fixed schedule.'],
+  ['clock', 'Monitored around the clock', 'Seizures, severe panic and blood pressure changes are watched for day and night during detox.'],
+  ['brain', 'Treatment for what the benzos were for', 'Anxiety, panic and insomnia are treated alongside the taper, so they do not drive you back to the medication.'],
+];
+const benzoTimeline = [
+  ['Short-acting benzos', 'Such as Xanax and Ativan: symptoms can start within about a day of the last dose.'],
+  ['Long-acting benzos', 'Such as Valium and Klonopin: symptoms may not start for several days.'],
+  ['The taper itself', 'Usually longer than other detoxes, with the pace set by your physician.'],
+  ['Afterward', 'Some people have lingering anxiety, poor sleep or low mood for weeks or months, which the FDA calls protracted withdrawal. Continuing care and therapy help you through it.'],
+];
+const benzoSymptoms = [
+  'Rebound anxiety, panic and racing thoughts',
+  'Insomnia and irritability',
+  'Shaking, sweating, a pounding heart and muscle tension',
+  'Sensitivity to light and sound',
+  'In severe cases, hallucinations and seizures',
+];
+const drugs = [
+  ['Xanax (alprazolam).', 'Short-acting, so withdrawal can start quickly and rebound anxiety between doses is common. Xanax detox needs a careful, gradual step-down.'],
+  ['Klonopin (clonazepam).', 'Long-acting, so withdrawal can start later and feel milder at first, which leads some people to cut down too fast on their own.'],
+  ['Ativan (lorazepam).', 'Short-acting, often prescribed for panic and sleep, with withdrawal that can start within a day.'],
+  ['Valium (diazepam).', 'Long-acting, with withdrawal that may take several days to appear.'],
+];
+const NIDA = 'https://nida.nih.gov/publications/research-reports/misuse-prescription-drugs/overview';
+const GBP = 'https://maps.app.goo.gl/S3YvacbqJG8mVm457';
+---
+<Layout
+  title="Benzo Detox in Los Angeles | Regain Hope Detox and Recovery Center"
+  description="Benzo detox in Los Angeles: a physician-led taper off Xanax, Klonopin, Ativan or Valium, with care in Spanish and Korean. We verify your PPO benefits."
+  schema={[pageSchema, faqSchema, breadcrumbSchema]}
+  noindex={true}
+>
+  <Hero
+    variant="form"
+    title="Benzo Detox and Treatment in Los Angeles"
+    byline="Mileidys Gomez Gonzalez, MD"
+    chips={['Physician-managed taper, monitored 24/7', 'Never a cold-turkey detox', 'Owned & run by two physicians', 'Care in English, Spanish & Korean']}
+  />
+
+  <div class="trust"><div class="container">
+    <span><span class="star">★</span> 5.0 on Google</span><span class="sep">|</span><span>Joint Commission Accredited</span><span class="sep">|</span><span>California DHCS Licensed</span><span class="sep">|</span><span>Two physicians on-site daily</span>
+  </div></div>
+
+  <!-- What benzos are: text + pull quote -->
+  <section><div class="container"><div class="dx-split">
+    <div class="rich">
+      <h2>What are benzodiazepines, and benzodiazepine use disorder?</h2>
+      <p><b>Benzodiazepines ("benzos") are a class of sedative medications</b> prescribed for anxiety, panic, and insomnia, including alprazolam (<b>Xanax</b>), diazepam (<b>Valium</b>), clonazepam (<b>Klonopin</b>), and lorazepam (<b>Ativan</b>). They're effective short-term, but the body builds dependence quickly, and <b>benzodiazepine use disorder</b> develops when someone can't stop despite harm, needs more for the same effect, or experiences withdrawal between doses (NIDA). Because dependence can form even with a legitimate prescription, many people are surprised to find themselves struggling.</p>
+      <p>What makes benzodiazepine dependence so common is how quietly it forms. The medication works exactly as intended at first, calming anxiety or restoring sleep, but the brain adapts within weeks, so the same dose does less, and stopping brings the original symptoms back even stronger.</p>
+      <p>Over time, regular use can cloud memory and concentration, deepen anxiety and depression, and make daily functioning hinge on the next dose. The encouraging part: with a properly managed taper, the nervous system gradually rebalances and many of these effects ease, which is exactly why a safe, physician-led approach matters so much, rather than enduring the rebound symptoms that drive people back to the medication.</p>
+    </div>
+    <blockquote class="dx-quote">Many people end up taking benzos not to feel good, but simply to feel normal.</blockquote>
+  </div></div></section>
+
+  <ImageFeature
+    bg="cream"
+    image="/images/stock/support.webp"
+    alt="A person feeling calm and supported in recovery"
+    side="left"
+    title="Tapering safely, supported every step"
+    body="Coming off benzos is a marathon, not a sprint, and it's far easier when a physician sets the pace and someone is watching over you the whole way."
+    points={[['stethoscope', 'Physician-managed taper'], ['leaf', 'Calm, home-like setting'], ['brain', 'Tools for the underlying anxiety']]}
+  />
+
+  <!-- Signs: checklist -->
+  <section><div class="container"><div class="dx-wide rich">
+    <h2>Signs of benzodiazepine dependence</h2>
+    <p>Warning signs include:</p>
+    <ul class="dx-checks">
+      {signs.map((c) => (<li class="dx-check"><span class="ic"><Icon name="check" size={16} /></span>{c}</li>))}
+    </ul>
+  </div></div></section>
+
+  <!-- Supervision: safety callout -->
+  <section class="bg-cream"><div class="container"><div class="dx-callout">
+    <span class="ic"><Icon name="shieldalert" size={26} /></span>
+    <div class="rich">
+      <h2>Why benzodiazepine detox must be medically supervised</h2>
+      <p><b>This is critical: benzodiazepine withdrawal can be life-threatening.</b> Stopping suddenly after regular use can cause <b>seizures, severe panic, hallucinations, and dangerous changes in heart rate and blood pressure</b>. Benzos should <b>never</b> be stopped cold turkey. The safe approach is a <b>gradual, physician-managed taper</b> with 24/7 monitoring, exactly what <a href="/programs/medical-detox/">medical detox</a> provides. At Regain Hope Detox and Recovery Center, our physicians design and oversee the taper in person, day by day.</p>
+    </div>
+  </div></div></section>
+
+  <!-- Tapering: text + four cards -->
+  <section><div class="container"><div class="dx-split">
+    <div class="rich">
+      <h2>Tapering off benzos with a doctor</h2>
+      <p><b>A benzo taper lowers your dose step by step, slowly enough that your nervous system can adjust without a crisis.</b> The hard part is the pace: too fast and withdrawal flares, too slow and people give up. That is why the taper should be set and adjusted by a physician who sees you.</p>
+      <p>If you have tried to taper on your own, or with a prescriber, and the symptoms became too much, a supervised taper in a calm, home-like setting is often what makes it possible.</p>
+    </div>
+    <ul class="dx-stack" style="list-style:none;padding:0;margin:0;">
+      {taper.map(([ic, t, d]) => (<li class="dx-card"><span class="ic"><Icon name={ic} /></span><p><b>{t}</b>{d}</p></li>))}
+    </ul>
+  </div></div></section>
+
+  <!-- Timeline + symptoms -->
+  <section class="bg-cream"><div class="container"><div class="dx-wide rich">
+    <h2>Benzo withdrawal timeline and symptoms</h2>
+    <p>Every taper is different, but withdrawal generally follows the medication's half-life:</p>
+    <div class="timeline" style="margin:36px 0 8px;">
+      {benzoTimeline.map(([d, t]) => (<div class="tl"><div class="dot"></div><div class="d">{d}</div><p>{t}</p></div>))}
+    </div>
+    <h3>Common benzo withdrawal symptoms</h3>
+    <ul class="dx-checks">
+      {benzoSymptoms.map((c) => (<li class="dx-check"><span class="ic"><Icon name="activity" size={16} /></span>{c}</li>))}
+    </ul>
+  </div></div></section>
+
+  <!-- Each benzo: four cards -->
+  <section><div class="container">
+    <div class="sec-head dx-head"><h2>Xanax, Klonopin, Ativan and Valium detox</h2></div>
+    <ul class="dx-cards">
+      {drugs.map(([t, d]) => (<li><div class="dx-card"><span class="ic"><Icon name="benzodiazepines" /></span><p><b>{t}</b>{d}</p></div></li>))}
+    </ul>
+    <div class="dx-note dx-wide" style="text-align:center;"><p>Whichever benzo you take, the principle is the same: never stop suddenly, and taper with a physician.</p></div>
+  </div></section>
+
+  <!-- Spanish and Korean -->
+  <section class="bg-cream"><div class="container"><div class="rich">
+    <h2>Benzo detox in Spanish and Korean</h2>
+    <p>A benzo taper means talking openly about anxiety, panic and sleep, which is easier in your own language. Our lead physician, Dr. Gomez, speaks Spanish as a native language, and we offer Korean-language support for patients and families from Koreatown, Glendale and across Los Angeles.</p>
+    <div class="dx-lang">
+      <div class="dx-lang-card" lang="es"><span class="ic"><Icon name="chat" /></span><h3>Desintoxicación de benzodiacepinas en español en Los Ángeles</h3><p>Dejar el Xanax, el Klonopin o el Ativan de golpe puede ser peligroso. En Regain Hope, nuestros médicos diseñan y supervisan en persona la reducción gradual de la dosis, y usted y su familia pueden hablar con la Dra. Gomez en español sobre la ansiedad, el sueño y cada paso del tratamiento. <a href="/who-we-help/spanish-speaking/">Atención en español</a>.</p></div>
+      <div class="dx-lang-card" lang="ko"><span class="ic"><Icon name="chat" /></span><h3>로스앤젤레스 한국어 벤조 해독 치료 (자낙스, 클로노핀, 아티반)</h3><p>자낙스(Xanax)나 클로노핀(Klonopin), 아티반(Ativan) 같은 벤조디아제핀 계열 약물은 갑자기 끊으면 위험할 수 있습니다. 리게인 호프에서는 의사가 직접 감량 계획을 세우고 매일 진료하며, 한국어 지원을 통해 불안이나 불면 증상에 대해서도 편하게 이야기하실 수 있습니다. <a href="/who-we-help/korean-speaking/">한국어 지원 안내</a>.</p></div>
+    </div>
+  </div></div></section>
+
+  <!-- Combinations: safety callout -->
+  <section><div class="container"><div class="dx-callout">
+    <span class="ic"><Icon name="polysubstance" size={26} /></span>
+    <div class="rich">
+      <h2>Benzos with alcohol or opioids</h2>
+      <p>Benzos are often used alongside alcohol or opioids, and the combination changes how detox has to be done. <a href="/what-we-treat/alcohol/">Alcohol withdrawal</a> and benzo withdrawal both carry a risk of seizures, and benzos taken with opioids such as <a href="/what-we-treat/opioids/">fentanyl</a> raise the risk of a fatal overdose. Our physicians plan for every substance in your system from the first day, which is why <a href="/what-we-treat/polysubstance/">polysubstance detox</a> belongs in a medical setting.</p>
+    </div>
+  </div></div></section>
+
+  <ImageFeature
+    bg="cream"
+    image="/images/stock/innovative-treatment.webp"
+    alt="A person at ease after finding relief from anxiety"
+    side="right"
+    title="Addressing what the benzos were for"
+    body="Most benzo use begins with anxiety, panic, or insomnia. We help you find safer, lasting ways to manage it, so you no longer need the medication just to feel normal."
+    points={[['brain', 'Dual-diagnosis care for anxiety'], ['chat', 'Therapy & coping skills'], ['leaf', 'Mindfulness & better sleep']]}
+  />
+
+  <!-- After detox: continuum cards -->
+  <section><div class="container">
+    <div class="sec-head dx-head"><h2>Benzo addiction treatment in Los Angeles</h2></div>
+    <div class="rich dx-wide" style="margin-bottom:28px;">
+      <p>Getting off benzos is the first step; staying off them means treating what led to them. After your taper, most people continue into residential treatment in the same home, where therapy for anxiety, panic and insomnia happens alongside medical care, and before you leave, we build a plan for outpatient support close to home.</p>
+    </div>
+    <div class="grid4">
+      {continuum.map(([ico, t, d, href]) => (
+        <a class="pcard" href={href} style="text-decoration:none;display:block;"><div class="ico"><Icon name={ico} /></div><h3>{t}</h3><p>{d}</p><span class="more">Learn more →</span></a>
+      ))}
+    </div>
+    <p style="text-align:center;margin-top:22px;color:var(--muted);">There's no FDA-approved "MAT" specific to benzodiazepines; treatment centers on a safe taper plus supportive and behavioral care.</p>
+  </div></section>
+
+  <!-- When to seek help + co-occurring: two columns -->
+  <section class="bg-cream"><div class="container"><div class="dx-lang" style="margin-top:0;">
+    <div class="dx-lang-card rich"><span class="ic"><Icon name="phone" /></span>
+      <h2 style="font-size:clamp(24px,2.6vw,30px);">When to seek help for benzodiazepine use</h2>
+      <p>If you've been taking benzos regularly and feel you can't stop, or feel worse when you try, that's exactly the situation medical detox is built for. Don't attempt to quit on your own. The longer high-dose use continues, the harder (and riskier) the taper, so reaching out sooner is both safer and easier.</p>
+    </div>
+    <div class="dx-lang-card rich"><span class="ic"><Icon name="dual" /></span>
+      <h2 style="font-size:clamp(24px,2.6vw,30px);">Benzodiazepines and co-occurring mental health</h2>
+      <p>Benzos are usually prescribed for <b>anxiety, panic, or insomnia</b>, so dependence almost always sits on top of an underlying mental health condition. Treating only the dependence, without addressing the anxiety driving it, sets people up to relapse. Our <a href="/programs/dual-diagnosis-treatment/">dual-diagnosis care</a> treats both, and helps you find safer, lasting ways to manage anxiety. Many people discover that, once they're off the medication and the rebound has settled, their anxiety is far more manageable than they feared, especially with therapy, coping skills, and real support in place.</p>
+    </div>
+  </div></div></section>
+
+  <HomeNotClinic bg="white" />
+
+  <Reviews bg="cream" />
+
+  <InsuranceBanner />
+
+  <TeamStrip bg="cream" />
+
+  <section><div class="container">
+    <div class="sec-head dx-head"><h2>Benzodiazepine treatment: frequently asked questions</h2></div>
+    <div class="faqwrap">{faqs.map((f, i) => (<details open={i === 0}><summary>{f.q}</summary><p set:html={f.a} /></details>))}</div>
+    <p style="text-align:center;margin-top:26px;color:var(--muted);font-size:13px;">Clinical information on this page is informed by the <a href={NIDA} target="_blank" rel="noopener">National Institute on Drug Abuse (NIDA)</a> and the <a href={FDA} target="_blank" rel="noopener">FDA's 2020 safety warning on benzodiazepines</a>.</p>
+  </div></section>
+
+  <section class="ctaband"><div class="container">
+    <h2>Get off benzodiazepines safely</h2>
+    <p>Benzo withdrawal is one you should never face alone. One confidential call is the safe first step.</p>
+    <div class="hero-cta" style="justify-content:center;"><a href="/admissions/verify-insurance/" class="btn btn-gold">Verify Your Insurance</a></div>
+  </div></section>
+
+  <NoOrphans />
+</Layout>
