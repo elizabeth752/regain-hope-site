@@ -1,0 +1,256 @@
+---
+// PROPOSAL (noindex, out of sitemap): design and layout pass for review.
+// On approval this content moves into the official URL and this page is deleted with a 301 to it.
+import Layout from '../../layouts/Layout.astro';
+import TeamStrip from '../../components/TeamStrip.astro';
+import Reviews from '../../components/Reviews.astro';
+import Hero from '../../components/Hero.astro';
+import Icon from '../../components/Icon.astro';
+import NoOrphans from '../../components/NoOrphans.astro';
+import PhysicianLed from '../../components/PhysicianLed.astro';
+import ImageFeature from '../../components/ImageFeature.astro';
+import InsuranceBanner from '../../components/InsuranceBanner.astro';
+
+// Fentanyl leads this page (Elizabeth, 2026-10-12): the URL already ranks for the
+// fentanyl and opiate detox Los Angeles terms, so fentanyl is expanded here instead
+// of on a new page, and the generic opioid copy is trimmed. FAQs stay specific to
+// Regain Hope: physicians on site, the small program, Vivitrol timing, detox only.
+const faqs = [
+  { q: 'How long does fentanyl withdrawal last?', a: 'For most people, symptoms start within about 8 to 24 hours of the last use, are at their worst around days 2 and 3, and the acute phase settles within about 4 to 10 days. Fentanyl is stored in body fat, so withdrawal can start later or drag on longer than it does with heroin or pills. Sleep, mood and cravings can take weeks to settle, which is why most people continue into <a href="/programs/residential-treatment/">residential treatment</a>. At Regain Hope, our physicians see you in person every day and adjust your medications as your symptoms change.' },
+  { q: 'Can you die from fentanyl withdrawal?', a: 'Fentanyl withdrawal is rarely life threatening on its own, but it is not harmless. Days of vomiting and diarrhea can lead to dangerous dehydration, and withdrawal from <a href="/what-we-treat/benzodiazepines/">benzodiazepines</a> or <a href="/what-we-treat/alcohol/">alcohol</a> used at the same time can cause seizures. The biggest danger comes after: tolerance drops quickly, so using the same amount of fentanyl again can be fatal. That is why <a href="/programs/medical-detox/">medically supervised detox</a> should lead straight into treatment.' },
+  { q: 'What does fentanyl withdrawal feel like?', a: 'Most people describe it as a severe flu combined with intense anxiety: aching muscles and bones, restless legs, chills and sweating, a runny nose, nausea, vomiting, diarrhea and stomach cramps, and nights without sleep. Cravings are strong, which is why so many people who try to quit alone use again to make it stop. The timeline above shows when each stage usually hits.' },
+  { q: 'Who supervises fentanyl detox at Regain Hope?', a: 'Regain Hope is owned and run by two physicians, and they are on site in person every day. They do your intake assessment, manage your withdrawal medications at the bedside, and treat other conditions like high blood pressure or diabetes alongside your detox, in person.' },
+  { q: 'What helps with fentanyl withdrawal?', a: 'Medication is what helps most. Our physicians use medications that ease the aches, nausea, diarrhea, anxiety and sleeplessness of withdrawal, adjust them every day, and keep you hydrated and resting through the peak. Once you have been opioid free long enough, they can start naltrexone, including the monthly <a href="/blog/vivitrol-shot-how-it-works-and-how-long-it-lasts/">Vivitrol injection</a>, before you leave, so you go home protected against relapse. Learn more about <a href="/programs/medication-assisted-treatment/">medication-assisted treatment</a>.' },
+  { q: 'Why can\'t I start Vivitrol right away after using fentanyl?', a: 'Vivitrol blocks opioids, so starting it while fentanyl is still in your system can trigger sudden, severe withdrawal. The FDA label recommends being opioid free for at least 7 to 10 days first, and fentanyl can stay in the body longer than other opioids. Our physicians time the first injection for you during your stay.' },
+  { q: 'Can you detox from fentanyl and benzos or alcohol at the same time?', a: 'Yes. It is common to use fentanyl or pain pills together with benzodiazepines or alcohol, and it is one of the main reasons to detox with physicians. Benzo and alcohol withdrawal can cause seizures, so our physicians plan and monitor both withdrawals together in one medical detox.' },
+  { q: 'Can I come to Regain Hope for detox only?', a: 'Yes, you can come for medical detox only. Our physicians usually recommend continuing into residential treatment, typically around 2 to 4 weeks after detox, because the first weeks off fentanyl are when relapse and overdose risk are highest. Your length of stay is a clinical decision made with you. See <a href="/programs/continuing-care/">continuing care</a> for what happens after.' },
+  { q: 'Do you treat OxyContin, Norco, and other prescription opioid dependence?', a: 'Yes. We treat dependence on oxycodone (OxyContin, Percocet), hydrocodone (Norco), and other pain medications, including dependence that started with a legitimate prescription. Our physicians, trained in internal and family medicine, also look at the pain or health condition behind the prescription.' },
+  { q: 'Do you use methadone or Suboxone?', a: 'Regain Hope is not a methadone clinic. Our physicians lead with naltrexone and Vivitrol, which are non-narcotic, and talk through the medication options that fit your history during your assessment.' },
+  { q: 'Where is Regain Hope, and do you have language support?', a: 'We are a small, home-like detox and residential program at 1134 N Lima St in Burbank, serving people from across Los Angeles. Care is available in English, <a href="/who-we-help/spanish-speaking/">Spanish</a>, and <a href="/who-we-help/korean-speaking/">Korean</a>.' },
+  { q: 'How do I start fentanyl detox at Regain Hope?', a: 'Call us or send your details through our <a href="/admissions/verify-insurance/">insurance form</a>. Our admissions team checks your PPO benefits for free, usually quickly, and a physician reviews your situation before you arrive. Admissions calls are answered 7 days a week; after hours, leave a voicemail and we will call you back.' },
+];
+const strip = (h) => h.replace(/<[^>]+>/g, '');
+const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: strip(f.a) } })) };
+const breadcrumbSchema = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.regainhopedetox.com/' }, { '@type': 'ListItem', position: 2, name: 'What We Treat', item: 'https://www.regainhopedetox.com/what-we-treat/' }, { '@type': 'ListItem', position: 3, name: 'Fentanyl & Opioid Detox', item: 'https://www.regainhopedetox.com/what-we-treat/opioids/' }] };
+const pageSchema = {
+  '@context': 'https://schema.org', '@type': 'MedicalWebPage',
+  name: 'Fentanyl & Opioid Detox in Los Angeles',
+  about: [{ '@type': 'MedicalCondition', name: 'Fentanyl withdrawal' }, { '@type': 'MedicalCondition', name: 'Opioid Use Disorder' }],
+  reviewedBy: { '@type': 'Person', name: 'Mileidys Gomez Gonzalez, MD', url: 'https://www.regainhopedetox.com/about-us/team/' }, url: 'https://www.regainhopedetox.com/what-we-treat/opioids/', inLanguage: 'en-US', lastReviewed: '2026-12-01', dateModified: '2026-12-01',
+};
+
+const timeline = [
+  ['8 to 24 hours', 'First symptoms: anxiety, sweating, yawning, runny nose, cravings'],
+  ['Days 2 to 3', 'Peak: aches, chills, nausea, vomiting, diarrhea, insomnia'],
+  ['Days 4 to 10', 'Physical symptoms ease as the body stabilizes'],
+  ['Weeks after', 'Sleep, mood, and cravings can linger; relapse risk stays high'],
+];
+const steps = [
+  ['Free insurance check', 'Call or send your details. Admissions verifies your PPO benefits and a physician reviews your situation before you arrive.'],
+  ['Physician assessment on day 1', 'One of our two physicians examines you in person, reviews every substance you use, and sets your medication plan.'],
+  ['Medicated, monitored withdrawal', 'Physicians see you every day and adjust your medications at the bedside, so the worst days are managed, not endured.'],
+  ['Vivitrol before you leave', 'Once you have been opioid free long enough, your physician can start Vivitrol so you leave protected against relapse.'],
+  ['Residential care and a plan home', 'Most people continue into residential treatment, then step down to local outpatient care or sober living with personal follow-up.'],
+];
+const continuum = [
+  ['detox', 'Medical Detox', 'Physician-managed fentanyl and opioid withdrawal.', '/programs/medical-detox/'],
+  ['home', 'Residential Treatment', 'Therapy and skills in a home-like setting.', '/programs/residential-treatment/'],
+  ['mat', 'Medication-Assisted Treatment', 'Naltrexone/Vivitrol to block opioids and reduce cravings.', '/programs/medication-assisted-treatment/'],
+  ['dual', 'Dual-Diagnosis Care', 'Treating co-occurring depression, anxiety, or trauma.', '/programs/dual-diagnosis-treatment/'],
+  ['heart', 'Continuing Care', 'Relapse-prevention planning + personal follow-up.', '/programs/continuing-care/'],
+];
+const whyDifferent = [
+  ['clock', 'It lingers in the body.', 'Fentanyl is stored in fat tissue. In one study of people with daily use, fentanyl stayed detectable in urine for an average of 7 days after the last use, and its byproduct norfentanyl for 13 days (Huhn et al., 2020). Withdrawal can start later and last longer than people expect.'],
+  ['mat', 'Medication timing matters more.', 'Starting an opioid blocker like Vivitrol too early can set off sudden, severe withdrawal, so physicians have to time it carefully.'],
+  ['polysubstance', 'The supply is mixed.', 'Street fentanyl is often cut with other drugs, including the veterinary sedative xylazine, and many people also use benzodiazepines or alcohol. Each of these changes how detox has to be managed.'],
+  ['shieldalert', 'Overdose risk after detox is high.', 'Tolerance drops quickly during withdrawal, so returning to the same amount of fentanyl can be fatal. That is why detox should lead directly into treatment.'],
+];
+const symptoms = [
+  'Muscle and bone aches, restlessness, and leg kicking',
+  'Nausea, vomiting, stomach cramps, and diarrhea',
+  'Sweating, chills, goosebumps, runny nose, and watery eyes',
+  'Anxiety, irritability, insomnia, and intense cravings',
+];
+const vivitrolFacts = ['Non-narcotic', 'Blocks the effects of opioids', 'Timed during your stay, often before discharge', 'Not a methadone clinic'];
+const holistic = [['leaf', 'Yoga and mindfulness'], ['music', 'Music and art therapy'], ['sunrise', 'Hikes in the foothills'], ['meal', 'Home-cooked meals'], ['family', 'Family sessions on request'], ['dual', 'Dual-diagnosis care']];
+const NIDA = 'https://nida.nih.gov/research-topics/opioids';
+---
+<Layout
+  title="Fentanyl Detox in Los Angeles | Regain Hope Detox and Recovery Center"
+  description="Fentanyl detox in Los Angeles with physicians on site daily: the withdrawal timeline, medications that help, and care in Spanish and Korean. PPO accepted."
+  schema={[pageSchema, faqSchema, breadcrumbSchema]}
+  noindex={true}
+>
+  <Hero
+    variant="form"
+    title="Fentanyl Detox & Opioid Treatment in Los Angeles"
+    byline="Mileidys Gomez Gonzalez, MD"
+    chips={['Two physicians on site, every day', 'Vivitrol started before discharge', 'Fentanyl, pain pills & heroin', 'Care in English, Spanish & Korean']}
+  />
+
+  <div class="trust"><div class="container">
+    <span><span class="star">★</span> 5.0 on Google</span><span class="sep">|</span><span>Joint Commission Accredited</span><span class="sep">|</span><span>California DHCS Licensed</span><span class="sep">|</span><span>Two physicians on-site daily</span>
+  </div></div>
+
+  <!-- Intro: text + key facts -->
+  <section><div class="container"><div class="dx-split">
+    <div class="rich">
+      <h2>Fentanyl detox in Los Angeles, with physicians on site</h2>
+      <p><b>Fentanyl detox is the medically supervised process of getting through fentanyl withdrawal safely, with medication to ease symptoms and physicians monitoring you around the clock.</b> Fentanyl is a synthetic opioid roughly 50 times more potent than heroin (DEA), and it now drives the majority of overdose deaths in the U.S., often hidden in counterfeit pills made to look like oxycodone or Percocet.</p>
+      <p>Regain Hope Detox and Recovery Center in Burbank is owned and run by two physicians who care for you in person every day. In a small, home-like program, they manage your fentanyl withdrawal at the bedside, treat any other health conditions alongside it, and start the medication that protects you from relapse before you leave.</p>
+    </div>
+    <div class="dx-stats">
+      <div class="dx-stat"><div class="n">~50&times;</div><div class="l">more potent than heroin, according to the DEA</div></div>
+      <div class="dx-stat"><div class="n">2</div><div class="l">physician-owners who see you in person every day</div></div>
+    </div>
+  </div></div></section>
+
+  <!-- Why fentanyl is different: four cards -->
+  <section class="bg-cream"><div class="container">
+    <div class="sec-head dx-head"><h2>Why fentanyl withdrawal is different from other opioids</h2></div>
+    <ul class="dx-cards">
+      {whyDifferent.map(([ic, t, d]) => (<li><div class="dx-card"><span class="ic"><Icon name={ic} /></span><p><b>{t}</b>{d}</p></div></li>))}
+    </ul>
+  </div></section>
+
+  <!-- Timeline + symptoms -->
+  <section><div class="container"><div class="dx-wide rich">
+    <h2>Fentanyl withdrawal timeline</h2>
+    <p>Every person is different, and heavy daily fentanyl use can stretch these stages out. A typical course looks like this:</p>
+    <div class="timeline" style="margin:36px 0 8px;">
+      {timeline.map(([d, t]) => (<div class="tl"><div class="dot"></div><div class="d">{d}</div><p>{t}</p></div>))}
+    </div>
+    <h3>Fentanyl withdrawal symptoms</h3>
+    <ul class="dx-checks">
+      {symptoms.map((c) => (<li class="dx-check"><span class="ic"><Icon name="activity" size={16} /></span>{c}</li>))}
+    </ul>
+    <div class="dx-note"><p>Fentanyl withdrawal is rarely life threatening on its own, but it is miserable enough that most people who try to quit alone use again to make it stop. People who stopped a prescribed <b>fentanyl patch</b> go through the same stages and should taper or detox with a physician, not stop on their own.</p></div>
+  </div></div></section>
+
+  <ImageFeature
+    bg="cream"
+    image="/images/stock/support.webp"
+    alt="A person feeling supported and at peace in recovery"
+    side="left"
+    title="Fentanyl recovery, made survivable"
+    body="Fentanyl withdrawal is brutal enough to make people give up. With physicians on site and medication to ease it, we make the hardest days bearable, and the next chapter possible."
+    points={[['stethoscope', 'Physicians on site every day'], ['mat', 'Vivitrol to protect against relapse'], ['heart', 'Compassion, never judgment']]}
+  />
+
+  <!-- Process: five numbered steps -->
+  <section><div class="container">
+    <div class="sec-head dx-head"><h2>What fentanyl detox looks like at Regain Hope</h2></div>
+    <ol class="dx-steps">
+      {steps.map(([t, d]) => (<li><b>{t}</b>{d}</li>))}
+    </ol>
+    <p style="text-align:center;margin:26px 0 0;">See how <a href="/programs/medical-detox/">medical detox</a> works across every substance we treat.</p>
+  </div></section>
+
+  <!-- Spanish and Korean -->
+  <section class="bg-cream"><div class="container"><div class="rich">
+    <h2>Fentanyl detox in Spanish and Korean</h2>
+    <p>Withdrawal means describing how you feel, sometimes hour by hour, and making hard decisions with your family. That is easier in your own language. Our lead physician, Dr. Gomez, speaks Spanish as a native language, and we offer Korean-language support for patients and families from Koreatown, Glendale and across Los Angeles.</p>
+    <div class="dx-lang">
+      <div class="dx-lang-card" lang="es"><span class="ic"><Icon name="chat" /></span><h3>Desintoxicación de fentanilo en español en Los Ángeles</h3><p>Dejar el fentanilo o los analgésicos opioides es muy difícil de hacer solo. En Regain Hope, la Dra. Gomez, que habla español como lengua materna, le atiende en persona todos los días, alivia los síntomas de abstinencia con medicamentos y puede hablar con su familia en español en cada paso. <a href="/who-we-help/spanish-speaking/">Atención en español</a>.</p></div>
+      <div class="dx-lang-card" lang="ko"><span class="ic"><Icon name="chat" /></span><h3>로스앤젤레스 한국어 펜타닐 해독 치료</h3><p>펜타닐이나 진통제를 끊을 때 나타나는 금단 증상은 혼자 견디기 매우 어렵습니다. 리게인 호프에서는 의사가 매일 직접 진료하며 약물로 금단 증상을 완화하고, 한국어 지원을 통해 환자분과 가족분들이 편안하게 상담하실 수 있습니다. 버뱅크에 있어 LA 한인타운과 글렌데일에서도 가깝습니다. <a href="/who-we-help/korean-speaking/">한국어 지원 안내</a>.</p></div>
+    </div>
+  </div></div></section>
+
+  <!-- Mixed supply: safety callout -->
+  <section><div class="container"><div class="dx-callout">
+    <span class="ic"><Icon name="shieldalert" size={26} /></span>
+    <div class="rich">
+      <h2>Fentanyl mixed with benzos, alcohol, or xylazine</h2>
+      <p>Fentanyl is rarely the only substance in play. Withdrawal from <a href="/what-we-treat/benzodiazepines/">benzodiazepines</a> or <a href="/what-we-treat/alcohol/">alcohol</a> can cause seizures, and xylazine does not respond to naloxone (Narcan) the way opioids do. Our physicians plan for every substance in your system from day one and monitor them together, which is why <a href="/what-we-treat/polysubstance/">polysubstance detox</a> belongs in a medical setting.</p>
+    </div>
+  </div></div></section>
+
+  <!-- Other opiates: two cards + OUD note -->
+  <section class="bg-cream"><div class="container"><div class="rich">
+    <h2>Heroin, Percocet and other opiate detox in Los Angeles</h2>
+    <p>The same physician-led detox treats every opioid: heroin, oxycodone (OxyContin, Percocet), hydrocodone (Norco), morphine, codeine, and fentanyl.</p>
+    <div class="dx-lang">
+      <div class="dx-lang-card"><span class="ic"><Icon name="opioids" /></span><h3>Heroin detox</h3><p>Heroin withdrawal usually begins within about 12 hours of the last use (MedlinePlus) and follows the same stages as fentanyl, often over a shorter course. Much of today's heroin is mixed with fentanyl, so our physicians plan your detox for both from the first day and adjust your medications as your symptoms change.</p></div>
+      <div class="dx-lang-card"><span class="ic"><Icon name="prescription" /></span><h3>Percocet, OxyContin and Norco detox</h3><p>Many of our patients started with a legitimate pain prescription and never saw themselves as addicted until withdrawal hit. Counterfeit pills made to look like oxycodone or Percocet often contain fentanyl (DEA), so we treat every pill dependence with that possibility in mind. Our physicians are trained in internal and family medicine, so they look at the pain behind the prescription as well as the dependence. Learn more about <a href="/what-we-treat/prescription-drugs/">prescription drug detox</a>.</p></div>
+    </div>
+    <div class="dx-note" style="background:#fff;"><p><b>Opioid use disorder (OUD) is a chronic, treatable medical condition</b> (NIDA). Signs include using more than intended, cravings, needing more for the same effect, withdrawal between uses, and failed attempts to stop. Tolerance and withdrawal can happen with prescribed use too; combined with loss of control, they point to OUD.</p></div>
+  </div></div></section>
+
+  <!-- After detox: continuum cards -->
+  <section><div class="container">
+    <div class="sec-head"><h2>Fentanyl rehab in Los Angeles</h2></div>
+    <div class="rich dx-wide" style="margin-bottom:28px;">
+      <p>Detox gets fentanyl out of your body; fentanyl addiction treatment is what keeps it out. The first weeks off fentanyl are when relapse and overdose risk are highest, so most people continue straight into residential treatment in the same home, typically around 2 to 4 weeks after detox. There, therapy for the depression, anxiety, chronic pain or trauma behind the use happens alongside <a href="/programs/medication-assisted-treatment/">medication-assisted treatment</a>, and before you leave, we build a plan for outpatient care or sober living close to home.</p>
+    </div>
+    <div class="grid3">
+      {continuum.map(([ico, t, d, href]) => (
+        <a class="pcard" href={href} style="text-decoration:none;display:block;"><div class="ico"><Icon name={ico} /></div><h3>{t}</h3><p>{d}</p><span class="more">Learn more →</span></a>
+      ))}
+    </div>
+  </div></section>
+
+  <!-- Vivitrol: text + key facts panel -->
+  <section class="bg-cream"><div class="container"><div class="dx-split">
+    <div class="rich">
+      <h2>Vivitrol after fentanyl detox</h2>
+      <p>NIDA recognizes FDA-approved medications for OUD, <b>buprenorphine, methadone, and naltrexone</b>, as effective, evidence-based care. At Regain Hope Detox and Recovery Center, our physicians lead with <b>naltrexone, including the monthly Vivitrol injection</b>, which is non-narcotic and blocks the effects of opioids. Because Vivitrol needs an opioid-free window first, our physicians time it during your stay and often start it <b>before discharge</b>. We are <b>not a methadone clinic</b>. We provide <a href="/programs/medication-assisted-treatment/">medication-assisted treatment</a> within physician-led detox and residential care.</p>
+    </div>
+    <div class="dx-panel" style="background:#fff;box-shadow:var(--shadow);">
+      <ul class="dx-checks dx-checks--1">
+        {vivitrolFacts.map((c) => (<li class="dx-check" style="background:var(--paper);"><span class="ic"><Icon name="check" size={16} /></span>{c}</li>))}
+      </ul>
+    </div>
+  </div></div></section>
+
+  <!-- Holistic: text + activity tiles -->
+  <section><div class="container"><div class="dx-split">
+    <div class="rich">
+      <h2>Holistic fentanyl treatment alongside medical care</h2>
+      <p>Recovery from fentanyl takes more than getting through withdrawal. In <a href="/programs/residential-treatment/">residential treatment</a>, medical care is paired with yoga and mindfulness, music and art therapy, hikes in the foothills toward the Hollywood sign, home-cooked meals, and family sessions on request. Fentanyl use often overlaps with depression, anxiety, chronic pain, and trauma, so our <a href="/programs/dual-diagnosis-treatment/">dual-diagnosis care</a> treats them together.</p>
+    </div>
+    <ul class="dx-checks">
+      {holistic.map(([ic, t]) => (<li class="dx-check"><span class="ic"><Icon name={ic} size={16} /></span>{t}</li>))}
+    </ul>
+  </div></div></section>
+
+  <!-- When to seek help: urgent callout -->
+  <section class="bg-cream"><div class="container"><div class="dx-callout">
+    <span class="ic"><Icon name="phone" size={24} /></span>
+    <div class="rich">
+      <h2>When to seek help for fentanyl use</h2>
+      <p>With fentanyl in nearly the entire illicit opioid supply, the risk of a fatal overdose has never been higher, and there's no safe amount of time to wait. If you or someone you love is using fentanyl or other opioids, can't stop despite wanting to, or is going into withdrawal between uses, reach out now. Treatment works, and the first call is free and confidential. <b>If someone is overdosing, call 911 and use naloxone (Narcan) if available.</b></p>
+    </div>
+  </div></div></section>
+
+  <PhysicianLed bg="white" />
+
+  <Reviews bg="cream" />
+
+  <InsuranceBanner />
+
+  <TeamStrip bg="cream" />
+
+  <section><div class="container">
+    <div class="sec-head dx-head"><h2>Fentanyl and opioid detox, frequently asked questions</h2></div>
+    <div class="faqwrap">{faqs.map((f, i) => (<details open={i === 0}><summary>{f.q}</summary><p set:html={f.a} /></details>))}</div>
+    <div class="dx-sources dx-wide">
+      <h2 id="sources">Sources</h2>
+      <ol>
+        <li>National Institute on Drug Abuse (NIDA): <a href={NIDA} target="_blank" rel="noopener"><i>Opioids.</i></a></li>
+        <li>U.S. Drug Enforcement Administration (DEA): <a href="https://www.dea.gov/resources/facts-about-fentanyl" target="_blank" rel="noopener"><i>Facts about fentanyl.</i></a></li>
+        <li>National Library of Medicine (PMC): <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11126434/" target="_blank" rel="noopener"><i>Xylazine: A Drug Adulterant of Clinical Concern.</i></a></li>
+        <li>Huhn AS, et al. <a href="https://pubmed.ncbi.nlm.nih.gov/32650192/" target="_blank" rel="noopener"><i>Protracted renal clearance of fentanyl in persons with opioid use disorder.</i></a> Drug and Alcohol Dependence, 2020.</li>
+        <li>VIVITROL (naltrexone for extended-release injectable suspension): <a href="https://labeling.alkermes.com/uspi_vivitrol.pdf" target="_blank" rel="noopener"><i>Full prescribing information.</i></a></li>
+        <li>MedlinePlus: <a href="https://medlineplus.gov/ency/article/000949.htm" target="_blank" rel="noopener"><i>Opiate and opioid withdrawal.</i></a></li>
+      </ol>
+    </div>
+  </div></section>
+
+  <section class="ctaband"><div class="container">
+    <h2>Recovery from fentanyl starts with one call</h2>
+    <p>Fentanyl withdrawal is safer and more humane with doctors who are actually there. One confidential call is the first step.</p>
+    <div class="hero-cta" style="justify-content:center;"><a href="/admissions/verify-insurance/" class="btn btn-gold">Verify Your Insurance</a></div>
+  </div></section>
+
+  <NoOrphans />
+</Layout>
