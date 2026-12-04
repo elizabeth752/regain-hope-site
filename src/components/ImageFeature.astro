@@ -7,7 +7,7 @@ export interface Props {
   image: string;          // /images/stock/xxx.webp
   alt: string;
   side?: 'left' | 'right'; // which side the photo sits on
-  eyebrow: string;
+  eyebrow?: string;
   title: string;
   body: string;           // may include inline <b>/<i>
   points: [string, string][]; // [icon, label]
@@ -19,7 +19,7 @@ const { bg = 'white', image, alt, side = 'left', eyebrow, title, body, points, c
   <div class={`feat${side === 'right' ? ' feat--rev' : ''}`}>
     <div class="feat-img"><img src={image} alt={alt} loading="lazy" width="640" height="480" /></div>
     <div class="feat-body">
-      <span class="eyebrow">{eyebrow}</span>
+      {eyebrow && <span class="eyebrow">{eyebrow}</span>}
       <h2>{title}</h2>
       <p set:html={body}></p>
       <ul class="feat-points">

@@ -1,0 +1,27 @@
+---
+// Keeps the last two words of headings, paragraphs and list items together
+// (non-breaking space), so no line ends with a single word on its own.
+// Place it at the end of a page's content; it runs once, before first paint.
+---
+<script is:inline>
+(function () {
+  var els = document.querySelectorAll('main h2, main h3, main p, main li, main summary, main blockquote, main .dx-check, main .dx-stat .l');
+  els.forEach(function (el) {
+    var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+    var nodes = [], n;
+    while ((n = walker.nextNode())) nodes.push(n);
+    var after = '';
+    for (var k = nodes.length - 1; k >= 0; k--) {
+      var node = nodes[k], v = node.nodeValue;
+      var trimmed = k === nodes.length - 1 ? v.replace(/\s+$/, '') : v;
+      var i = trimmed.lastIndexOf(' ');
+      if (i < 0) { after = v + after; continue; }
+      var tail = trimmed.slice(i + 1) + after.trim();
+      var prev = trimmed.slice(0, i).split(' ').pop().split('-').pop();
+      if ((prev + tail).length > 26) return;
+      node.nodeValue = trimmed.slice(0, i) + '\u00a0' + trimmed.slice(i + 1).replace(/-/g, '\u2011') + v.slice(trimmed.length);
+      return;
+    }
+  });
+})();
+</script>

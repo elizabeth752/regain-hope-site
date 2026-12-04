@@ -25,6 +25,7 @@ export default defineConfig({
       // Keep noindex / robots-disallowed utility pages and draft posts out of the sitemap
       filter: (page) =>
         !page.includes('/api/') &&
+        !page.includes('-proposal/') &&
         ![
           '/thank-you/',
           '/privacy/',
