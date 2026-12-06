@@ -2,11 +2,12 @@
 // PROPOSAL (noindex, out of sitemap): design and layout pass for review.
 // On approval this content moves into the official URL and this page is deleted with a 301 to it.
 import Layout from '../../layouts/Layout.astro';
-import TeamStrip from '../../components/TeamStrip.astro';
+import TeamCircles from '../../components/TeamCircles.astro';
 import Hero from '../../components/Hero.astro';
 import ReviewsStrip from '../../components/ReviewsStrip.astro';
 import ImageFeature from '../../components/ImageFeature.astro';
-import InsuranceBanner from '../../components/InsuranceBanner.astro';
+import InsuranceBoard from '../../components/InsuranceBoard.astro';
+import SectionFx from '../../components/SectionFx.astro';
 import Icon from '../../components/Icon.astro';
 import NoOrphans from '../../components/NoOrphans.astro';
 
@@ -29,6 +30,12 @@ const onSite = [
   ['clock', 'Monitoring around the clock', 'Symptoms are tracked day and night, so a hard night is caught early, not the next morning.'],
   ['mat', 'Medication-assisted detox', 'FDA-approved medications ease nausea, anxiety, insomnia and cravings, and treat dangerous withdrawal before it starts.'],
   ['home', 'A family-run home in Burbank', 'A small, private setting with home-cooked meals, where the team knows you by name.'],
+];
+const detoxTimeline = [
+  ['Day 1', 'Intake with a physician: history, exam, labs and a review of every medication you take'],
+  ['Days 1 to 3', 'Withdrawal usually peaks; medications are started and adjusted to keep you safe and comfortable'],
+  ['Days 3 to 7', 'Symptoms ease, sleep and appetite return, and you begin therapy'],
+  ['Days 5 to 10', 'You step into residential treatment or a continuing care plan'],
 ];
 const substances = [
   ['alcohol', 'Alcohol', 'Alcohol withdrawal can cause seizures and delirium tremens, so it is one of the most important detoxes to do with a doctor. Learn about <a href="/what-we-treat/alcohol/">alcohol detox in Los Angeles</a>.'],
@@ -57,30 +64,37 @@ const substances = [
   </div></div>
 
   <!-- 1. Doctors on site: text + what each day includes -->
-  <section><div class="container"><div class="dx-split">
+  <section><div class="container"><div class="dx-stairs-wrap">
     <div class="rich">
       <h2>Physicians on site every day</h2>
       <p><b>Medically supervised detox means a physician who examines you, adjusts your medication and is in the building while you go through withdrawal.</b> At Regain Hope, that is how every day of detox works. Our two physician-owners see each patient in person daily, and psychiatry and therapy happen face to face as well.</p>
       <p>If you are scared to do this alone, you won't be. Many people who call us have tried to quit on their own before. Detox with a doctor beside you is a different experience.</p>
     </div>
-    <ul class="dx-stack" style="list-style:none;padding:0;margin:0;">
-      {onSite.map(([ic, t, d]) => (<li class="dx-card"><span class="ic"><Icon name={ic} /></span><p><b>{t}</b>{d}</p></li>))}
-    </ul>
+    <ol class="dx-stairs">
+      {onSite.map(([ic, t, d], i) => (
+        <li class="dx-hov" style={`--i:${i}`}>
+          <span class="ic"><Icon name={ic} /></span>
+          <h3>{t}</h3>
+          <p>{d}</p>
+        </li>
+      ))}
+    </ol>
   </div></div></section>
 
   <!-- MODULE: Reviews -->
   <ReviewsStrip />
 
   <!-- 2. What medical detox is and what to expect -->
-  <section><div class="container"><div class="dx-wide rich">
-    <h2>What happens during medical detox</h2>
-    <p><b>Medical detox is the process of safely clearing drugs or alcohol from your body while a medical team manages withdrawal with medication and monitoring.</b> It is the first step of treatment: it stabilizes you physically so the work of recovery can begin. Withdrawal from alcohol, benzodiazepines and opioids can be dangerous, which is why detox should not be done alone.</p>
-    <p>Most people stay 5 to 10 days. Alcohol and short-acting opioids tend to take less time, while benzodiazepines and fentanyl can take longer. Your physician sets the length of your stay after examining you and adjusts it as you progress.</p>
-    <div class="timeline" style="margin:36px 0 8px;">
-      <div class="tl"><div class="dot"></div><div class="d">Day 1</div><p>Intake with a physician: history, exam, labs and a review of every medication you take</p></div>
-      <div class="tl"><div class="dot"></div><div class="d">Days 1 to 3</div><p>Withdrawal usually peaks; medications are started and adjusted to keep you safe and comfortable</p></div>
-      <div class="tl"><div class="dot"></div><div class="d">Days 3 to 7</div><p>Symptoms ease, sleep and appetite return, and you begin therapy</p></div>
-      <div class="tl"><div class="dot"></div><div class="d">Days 5 to 10</div><p>You step into residential treatment or a continuing care plan</p></div>
+  <section><div class="container"><div class="dx-wide">
+    <div class="rich">
+      <h2>What happens during medical detox</h2>
+      <p><b>Medical detox is the process of safely clearing drugs or alcohol from your body while a medical team manages withdrawal with medication and monitoring.</b> It is the first step of treatment: it stabilizes you physically so the work of recovery can begin. Withdrawal from alcohol, benzodiazepines and opioids can be dangerous, which is why detox should not be done alone.</p>
+      <p>Most people stay 5 to 10 days. Alcohol and short-acting opioids tend to take less time, while benzodiazepines and fentanyl can take longer. Your physician sets the length of your stay after examining you and adjusts it as you progress.</p>
+    </div>
+    <div class="dx-tlwrap">
+      <ol class="dx-tline dx-draw">
+        {detoxTimeline.map(([d, t], i) => (<li><span class="b">{i + 1}</span><h3>{d}</h3><p>{t}</p></li>))}
+      </ol>
     </div>
     <div class="dx-note"><p>Before you leave detox, your physician can start <a href="/programs/medication-assisted-treatment/">medication-assisted treatment</a>, including Vivitrol, to protect your recovery, and most patients continue into <a href="/programs/residential-treatment/">residential treatment</a> in the same home.</p></div>
   </div></div></section>
@@ -109,8 +123,8 @@ const substances = [
     </div>
   </div></div></section>
 
-  <!-- MODULE: Insurance banner -->
-  <InsuranceBanner />
+  <!-- MODULE: Insurance -->
+  <InsuranceBoard bg="cream" />
 
   <!-- 5. Spanish and Korean: one card per language -->
   <section><div class="container"><div class="rich">
@@ -143,7 +157,7 @@ const substances = [
     </div>
   </div></div></section>
 
-  <TeamStrip bg="cream" />
+  <TeamCircles bg="cream" />
 
   <!-- 8. FAQ -->
   <section><div class="container">
@@ -159,4 +173,5 @@ const substances = [
   </div></section>
 
   <NoOrphans />
+  <SectionFx />
 </Layout>
