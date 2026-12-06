@@ -2,14 +2,15 @@
 // PROPOSAL (noindex, out of sitemap): design and layout pass for review.
 // On approval this content moves into the official URL and this page is deleted with a 301 to it.
 import Layout from '../../layouts/Layout.astro';
-import TeamStrip from '../../components/TeamStrip.astro';
+import TeamCircles from '../../components/TeamCircles.astro';
 import Reviews from '../../components/Reviews.astro';
 import Hero from '../../components/Hero.astro';
 import Icon from '../../components/Icon.astro';
 import NoOrphans from '../../components/NoOrphans.astro';
 import PhysicianLed from '../../components/PhysicianLed.astro';
 import ImageFeature from '../../components/ImageFeature.astro';
-import InsuranceBanner from '../../components/InsuranceBanner.astro';
+import InsuranceBoard from '../../components/InsuranceBoard.astro';
+import SectionFx from '../../components/SectionFx.astro';
 
 // Fentanyl leads this page (Elizabeth, 2026-10-12): the URL already ranks for the
 // fentanyl and opiate detox Los Angeles terms, so fentanyl is expanded here instead
@@ -71,6 +72,7 @@ const symptoms = [
   'Sweating, chills, goosebumps, runny nose, and watery eyes',
   'Anxiety, irritability, insomnia, and intense cravings',
 ];
+const symptomIcons = ['activity', 'meal', 'cloud', 'brain'];
 const vivitrolFacts = ['Non-narcotic', 'Blocks the effects of opioids', 'Timed during your stay, often before discharge', 'Not a methadone clinic'];
 const holistic = [['leaf', 'Yoga and mindfulness'], ['music', 'Music and art therapy'], ['sunrise', 'Hikes in the foothills'], ['meal', 'Home-cooked meals'], ['family', 'Family sessions on request'], ['dual', 'Dual-diagnosis care']];
 const NIDA = 'https://nida.nih.gov/research-topics/opioids';
@@ -114,15 +116,19 @@ const NIDA = 'https://nida.nih.gov/research-topics/opioids';
   </div></section>
 
   <!-- Timeline + symptoms -->
-  <section><div class="container"><div class="dx-wide rich">
-    <h2>Fentanyl withdrawal timeline</h2>
-    <p>Every person is different, and heavy daily fentanyl use can stretch these stages out. A typical course looks like this:</p>
-    <div class="timeline" style="margin:36px 0 8px;">
-      {timeline.map(([d, t]) => (<div class="tl"><div class="dot"></div><div class="d">{d}</div><p>{t}</p></div>))}
+  <section><div class="container"><div class="dx-wide">
+    <div class="rich">
+      <h2>Fentanyl withdrawal timeline</h2>
+      <p>Every person is different, and heavy daily fentanyl use can stretch these stages out. A typical course looks like this:</p>
     </div>
-    <h3>Fentanyl withdrawal symptoms</h3>
-    <ul class="dx-checks">
-      {symptoms.map((c) => (<li class="dx-check"><span class="ic"><Icon name="activity" size={16} /></span>{c}</li>))}
+    <div class="dx-tlwrap">
+      <ol class="dx-tline dx-draw">
+        {timeline.map(([d, t], i) => (<li><span class="b">{i + 1}</span><h3>{d}</h3><p>{t}</p></li>))}
+      </ol>
+    </div>
+    <h3 class="dx-h3">Fentanyl withdrawal symptoms</h3>
+    <ul class="dx-tiles">
+      {symptoms.map((c, i) => (<li class="dx-hov"><span class="ic"><Icon name={symptomIcons[i]} /></span><p>{c}</p></li>))}
     </ul>
     <div class="dx-note"><p>Fentanyl withdrawal is rarely life threatening on its own, but it is miserable enough that most people who try to quit alone use again to make it stop. People who stopped a prescribed <b>fentanyl patch</b> go through the same stages and should taper or detox with a physician, not stop on their own.</p></div>
   </div></div></section>
@@ -226,9 +232,9 @@ const NIDA = 'https://nida.nih.gov/research-topics/opioids';
 
   <Reviews bg="cream" />
 
-  <InsuranceBanner />
+  <InsuranceBoard />
 
-  <TeamStrip bg="cream" />
+  <TeamCircles bg="cream" />
 
   <section><div class="container">
     <div class="sec-head dx-head"><h2>Fentanyl and opioid detox, frequently asked questions</h2></div>
@@ -253,4 +259,5 @@ const NIDA = 'https://nida.nih.gov/research-topics/opioids';
   </div></section>
 
   <NoOrphans />
+  <SectionFx />
 </Layout>
