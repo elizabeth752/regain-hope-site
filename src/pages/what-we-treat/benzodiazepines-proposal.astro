@@ -2,14 +2,15 @@
 // PROPOSAL (noindex, out of sitemap): design and layout pass for review.
 // On approval this content moves into the official URL and this page is deleted with a 301 to it.
 import Layout from '../../layouts/Layout.astro';
-import TeamStrip from '../../components/TeamStrip.astro';
 import Reviews from '../../components/Reviews.astro';
 import Hero from '../../components/Hero.astro';
 import Icon from '../../components/Icon.astro';
 import NoOrphans from '../../components/NoOrphans.astro';
+import SectionFx from '../../components/SectionFx.astro';
+import InsuranceBoard from '../../components/InsuranceBoard.astro';
+import TeamCircles from '../../components/TeamCircles.astro';
 import ImageFeature from '../../components/ImageFeature.astro';
 import HomeNotClinic from '../../components/HomeNotClinic.astro';
-import InsuranceBanner from '../../components/InsuranceBanner.astro';
 
 const FDA = 'https://www.fda.gov/drugs/drug-safety-and-availability/fda-requiring-boxed-warning-updated-improve-safe-use-benzodiazepine-drug-class';
 const faqs = [
@@ -66,6 +67,24 @@ const drugs = [
   ['Ativan (lorazepam).', 'Short-acting, often prescribed for panic and sleep, with withdrawal that can start within a day.'],
   ['Valium (diazepam).', 'Long-acting, with withdrawal that may take several days to appear.'],
 ];
+// Section content (copy unchanged from the previous layout).
+const introParas = [
+  '<b>Benzodiazepines ("benzos") are a class of sedative medications</b> prescribed for anxiety, panic, and insomnia, including alprazolam (<b>Xanax</b>), diazepam (<b>Valium</b>), clonazepam (<b>Klonopin</b>), and lorazepam (<b>Ativan</b>). They\'re effective short-term, but the body builds dependence quickly, and <b>benzodiazepine use disorder</b> develops when someone can\'t stop despite harm, needs more for the same effect, or experiences withdrawal between doses (NIDA). Because dependence can form even with a legitimate prescription, many people are surprised to find themselves struggling.',
+  'What makes benzodiazepine dependence so common is how quietly it forms. The medication works exactly as intended at first, calming anxiety or restoring sleep, but the brain adapts within weeks, so the same dose does less, and stopping brings the original symptoms back even stronger.',
+  'Over time, regular use can cloud memory and concentration, deepen anxiety and depression, and make daily functioning hinge on the next dose. The encouraging part: with a properly managed taper, the nervous system gradually rebalances and many of these effects ease, which is exactly why a safe, physician-led approach matters so much, rather than enduring the rebound symptoms that drive people back to the medication.',
+];
+const introQuote = 'Many people end up taking benzos not to feel good, but simply to feel normal.';
+const commonBenzos = [['Xanax', 'alprazolam'], ['Valium', 'diazepam'], ['Klonopin', 'clonazepam'], ['Ativan', 'lorazepam']];
+const howForms = [
+  ['Works as intended at first', 'Calming anxiety or restoring sleep.'],
+  ['The brain adapts within weeks', 'So the same dose does less.'],
+  ['Stopping brings symptoms back', 'The original symptoms return even stronger.'],
+];
+const taperParas = [
+  '<b>A benzo taper lowers your dose step by step, slowly enough that your nervous system can adjust without a crisis.</b> The hard part is the pace: too fast and withdrawal flares, too slow and people give up. That is why the taper should be set and adjusted by a physician who sees you.',
+  'If you have tried to taper on your own, or with a prescriber, and the symptoms became too much, a supervised taper in a calm, home-like setting is often what makes it possible.',
+];
+const symptomIcons = ['brain', 'moon', 'activity', 'sun', 'shieldalert'];
 const NIDA = 'https://nida.nih.gov/publications/research-reports/misuse-prescription-drugs/overview';
 const GBP = 'https://maps.app.goo.gl/S3YvacbqJG8mVm457';
 ---
@@ -86,16 +105,21 @@ const GBP = 'https://maps.app.goo.gl/S3YvacbqJG8mVm457';
     <span><span class="star">★</span> 5.0 on Google</span><span class="sep">|</span><span>Joint Commission Accredited</span><span class="sep">|</span><span>California DHCS Licensed</span><span class="sep">|</span><span>Two physicians on-site daily</span>
   </div></div>
 
-  <!-- What benzos are: text + pull quote -->
-  <section><div class="container"><div class="dx-split">
-    <div class="rich">
-      <h2>What are benzodiazepines, and benzodiazepine use disorder?</h2>
-      <p><b>Benzodiazepines ("benzos") are a class of sedative medications</b> prescribed for anxiety, panic, and insomnia, including alprazolam (<b>Xanax</b>), diazepam (<b>Valium</b>), clonazepam (<b>Klonopin</b>), and lorazepam (<b>Ativan</b>). They're effective short-term, but the body builds dependence quickly, and <b>benzodiazepine use disorder</b> develops when someone can't stop despite harm, needs more for the same effect, or experiences withdrawal between doses (NIDA). Because dependence can form even with a legitimate prescription, many people are surprised to find themselves struggling.</p>
-      <p>What makes benzodiazepine dependence so common is how quietly it forms. The medication works exactly as intended at first, calming anxiety or restoring sleep, but the brain adapts within weeks, so the same dose does less, and stopping brings the original symptoms back even stronger.</p>
-      <p>Over time, regular use can cloud memory and concentration, deepen anxiety and depression, and make daily functioning hinge on the next dose. The encouraging part: with a properly managed taper, the nervous system gradually rebalances and many of these effects ease, which is exactly why a safe, physician-led approach matters so much, rather than enduring the rebound symptoms that drive people back to the medication.</p>
+  <!-- What benzos are -->
+  <section>
+    <div class="container">
+      <div class="bz-introA">
+        <div class="rich">
+          <h2>What are benzodiazepines, and benzodiazepine use disorder?</h2>
+          {introParas.map((t) => <p set:html={t} />)}
+        </div>
+        <aside class="bz-quotecard">
+          <blockquote>{introQuote}</blockquote>
+          <ul>{commonBenzos.map(([b, g]) => <li><b>{b}</b><span>{g}</span></li>)}</ul>
+        </aside>
+      </div>
     </div>
-    <blockquote class="dx-quote">Many people end up taking benzos not to feel good, but simply to feel normal.</blockquote>
-  </div></div></section>
+  </section>
 
   <ImageFeature
     bg="cream"
@@ -125,30 +149,50 @@ const GBP = 'https://maps.app.goo.gl/S3YvacbqJG8mVm457';
     </div>
   </div></div></section>
 
-  <!-- Tapering: text + four cards -->
-  <section><div class="container"><div class="dx-split">
-    <div class="rich">
-      <h2>Tapering off benzos with a doctor</h2>
-      <p><b>A benzo taper lowers your dose step by step, slowly enough that your nervous system can adjust without a crisis.</b> The hard part is the pace: too fast and withdrawal flares, too slow and people give up. That is why the taper should be set and adjusted by a physician who sees you.</p>
-      <p>If you have tried to taper on your own, or with a prescriber, and the symptoms became too much, a supervised taper in a calm, home-like setting is often what makes it possible.</p>
+  <!-- Tapering -->
+  <section>
+    <div class="container">
+      <div class="dx-stairs-wrap">
+        <div class="rich">
+          <h2>Tapering off benzos with a doctor</h2>
+          {taperParas.map((t) => <p set:html={t} />)}
+        </div>
+        <ol class="dx-stairs">
+          {taper.map(([ic, t, d], i) => (
+            <li class="dx-hov" style={`--i:${i}`}>
+              <span class="dx-dose" aria-hidden="true"></span>
+              <span class="ic"><Icon name={ic} /></span>
+              <h3>{t}</h3>
+              <p>{d}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
     </div>
-    <ul class="dx-stack" style="list-style:none;padding:0;margin:0;">
-      {taper.map(([ic, t, d]) => (<li class="dx-card"><span class="ic"><Icon name={ic} /></span><p><b>{t}</b>{d}</p></li>))}
-    </ul>
-  </div></div></section>
+  </section>
 
   <!-- Timeline + symptoms -->
-  <section class="bg-cream"><div class="container"><div class="dx-wide rich">
-    <h2>Benzo withdrawal timeline and symptoms</h2>
-    <p>Every taper is different, but withdrawal generally follows the medication's half-life:</p>
-    <div class="timeline" style="margin:36px 0 8px;">
-      {benzoTimeline.map(([d, t]) => (<div class="tl"><div class="dot"></div><div class="d">{d}</div><p>{t}</p></div>))}
-    </div>
-    <h3>Common benzo withdrawal symptoms</h3>
-    <ul class="dx-checks">
-      {benzoSymptoms.map((c) => (<li class="dx-check"><span class="ic"><Icon name="activity" size={16} /></span>{c}</li>))}
-    </ul>
-  </div></div></section>
+  <section class="bg-cream">
+    <div class="container"><div class="dx-wide">
+      <div class="rich">
+        <h2>Benzo withdrawal timeline and symptoms</h2>
+        <p>Every taper is different, but withdrawal generally follows the medication's half-life:</p>
+      </div>
+
+      <div class="dx-tlwrap">
+        <ol class="dx-tline dx-draw">
+          {benzoTimeline.map(([d, t], i) => (<li><span class="b">{i + 1}</span><h3>{d}</h3><p>{t}</p></li>))}
+        </ol>
+      </div>
+
+      <div>
+        <h3 class="dx-h3">Common benzo withdrawal symptoms</h3>
+        <ul class="dx-tiles dx-tiles--5">
+          {[0, 2, 4, 1, 3].map((i) => (<li class:list={['dx-hov', { 'is-severe': i === benzoSymptoms.length - 1 }]}><span class="ic"><Icon name={symptomIcons[i]} /></span><p>{benzoSymptoms[i]}</p></li>))}
+        </ul>
+      </div>
+    </div></div>
+  </section>
 
   <!-- Each benzo: four cards -->
   <section><div class="container">
@@ -218,9 +262,9 @@ const GBP = 'https://maps.app.goo.gl/S3YvacbqJG8mVm457';
 
   <Reviews bg="cream" />
 
-  <InsuranceBanner />
+  <InsuranceBoard />
 
-  <TeamStrip bg="cream" />
+  <TeamCircles bg="cream" />
 
   <section><div class="container">
     <div class="sec-head dx-head"><h2>Benzodiazepine treatment: frequently asked questions</h2></div>
@@ -235,4 +279,19 @@ const GBP = 'https://maps.app.goo.gl/S3YvacbqJG8mVm457';
   </div></section>
 
   <NoOrphans />
+  <SectionFx />
 </Layout>
+
+<style is:global>
+/* Page-only: sticky quote card next to the intro */
+.bz-introA{display:grid;grid-template-columns:1.15fr .85fr;gap:56px;align-items:start;}
+.bz-quotecard{position:sticky;top:120px;background:linear-gradient(160deg,var(--caoba-dark),var(--blue-deep));color:#fff;border-radius:22px;padding:40px 36px 30px;box-shadow:var(--shadow-lg);overflow:hidden;isolation:isolate;}
+.bz-quotecard::before{content:"\201C";position:absolute;top:-30px;right:14px;font:700 180px/1 var(--serif);color:var(--lilac);opacity:.18;z-index:-1;}
+.bz-quotecard blockquote{margin:0;font:600 clamp(22px,2.3vw,27px)/1.35 var(--serif);}
+.bz-quotecard ul{list-style:none;margin:28px 0 0;padding:20px 0 0;border-top:1px solid rgba(255,255,255,.18);display:grid;grid-template-columns:1fr 1fr;gap:12px 18px;}
+.bz-quotecard li b{display:block;font:600 18px/1.2 var(--serif);color:#fff;}
+.bz-quotecard li span{font-size:13px;color:var(--gold-soft);}
+@media(max-width:900px){.bz-introA{grid-template-columns:1fr;gap:32px;}.bz-quotecard{position:static;}}
+</style>
+
+

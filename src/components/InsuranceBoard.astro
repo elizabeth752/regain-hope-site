@@ -1,0 +1,20 @@
+---
+// Insurance module, logo-board design: copy on the left, carrier logos in tiles on the right
+// (grayscale until hover, or until the tile crosses mid-screen on touch). Styles in global.css (.dx-insboard).
+export interface Props { bg?: 'white' | 'cream' }
+const { bg = 'white' } = Astro.props;
+const insurers = [
+  ['aetna', 'Aetna'], ['anthem', 'Anthem'], ['bcbs', 'Blue Cross Blue Shield'], ['cigna', 'Cigna'],
+  ['united-healthcare', 'UnitedHealthcare'], ['highmark', 'HighMark'], ['tricare', 'TRICARE'], ['triwest', 'TriWest'],
+];
+---
+<section class={bg === 'cream' ? 'bg-cream' : ''}><div class="container"><div class="dx-insboard">
+  <div>
+    <h2>Your insurance may cover treatment</h2>
+    <p>Most PPO plans cover medical detox and residential care. As an out-of-network provider, we verify your benefits free in about 5 minutes, no obligation.</p>
+    <a class="btn btn-primary dx-btn45" href="/admissions/verify-insurance/">Verify Your Benefits</a>
+  </div>
+  <ul class="dx-logos">
+    {insurers.map(([f, alt]) => <li class="dx-hov"><img src={`/images/logos/insurance/${f}.svg`} alt={`${alt} insurance accepted`} width="92" height="36" loading="lazy" /></li>)}
+  </ul>
+</div></div></section>

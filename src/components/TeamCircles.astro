@@ -1,0 +1,19 @@
+---
+import { team } from '../data/blog.js';
+// Team module, editorial-circles design: staggered round portraits on offset tint shapes,
+// dashed ring spins on hover (or mid-screen on touch). Links to each staff/author page. Styles in global.css (.dx-circles).
+export interface Props { bg?: 'white' | 'cream' }
+const { bg = 'cream' } = Astro.props;
+---
+<section class={bg === 'cream' ? 'bg-cream' : ''}><div class="container">
+  <div class="sec-head"><h2>The people who care for you</h2><p>A small, close-knit clinical team, on-site and personally involved in your care.</p></div>
+  <ul class="dx-circles">
+    {team.map((m, i) => (
+      <li class="dx-hov" style={`--i:${i}`}><a class="dx-tlink" href={`/blog/author/${m.slug}/`}>
+        <span class="dx-ring"><img src={m.photo} alt={m.name} width="180" height="180" loading="lazy" /></span>
+        <h3>{m.name}</h3><span class="role">{m.role}</span>
+      </a></li>
+    ))}
+  </ul>
+  <p style="text-align:center;margin-top:34px;"><a href="/about-us/team/" class="btn btn-outline dx-btn45">Meet the full team →</a></p>
+</div></section>
