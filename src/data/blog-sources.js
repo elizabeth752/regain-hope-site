@@ -561,7 +561,8 @@ export default {
       "People with <b>existing mental health conditions</b> are more likely to feel anxious after drinking, and more severely. [[1]]",
       "Around 80% of people with alcohol use disorder report periods of sadness, and <b>1 in 3</b> experience severe depression. [[4]]",
       "At least 40% of people with alcohol use disorder report <b>one or more intense panic attacks</b>. [[4]]",
-      "Between <b>20% and 40%</b> of people with a mental health disorder already have alcohol use disorder. [[5]]"
+      "Between <b>20% and 40%</b> of people with a mental health disorder already have alcohol use disorder. [[5]]",
+      "Hangxiety that lasts more than a week, or that returns after drinking again to relieve it, can be a sign of <b>alcohol withdrawal</b> rather than an ordinary hangover. [[7, 8]]"
     ],
     "sources": [
       {
@@ -583,6 +584,22 @@ export default {
       {
         "title": "Alcohol: Clinical & Experimental Research — Anker, J. J. et al. (2023). Evidence for an alcohol-related \"harm paradox\" in individuals with internalizing disorders: Test and replication in two independent community samples",
         "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10416809/"
+      },
+      {
+        "title": "University of Exeter, via ScienceDaily — 'Hangxiety' higher in shy people (December 2018)",
+        "url": "https://www.sciencedaily.com/releases/2018/12/181206115932.htm"
+      },
+      {
+        "title": "Cleveland Clinic — Alcohol Withdrawal",
+        "url": "https://my.clevelandclinic.org/health/diseases/alcohol-withdrawal"
+      },
+      {
+        "title": "Cleveland Clinic — Delirium Tremens",
+        "url": "https://my.clevelandclinic.org/health/diseases/25052-delirium-tremens"
+      },
+      {
+        "title": "Drinkaware — Alcohol and Anxiety",
+        "url": "https://www.drinkaware.co.uk/facts/health-effects-of-alcohol/mental-health/alcohol-and-anxiety"
       }
     ],
     "cites": [
@@ -627,6 +644,30 @@ export default {
           5
         ],
         "after": "20-40% of people with a mental health disorder already have AUD."
+      },
+      {
+        "n": [
+          9
+        ],
+        "after": "the brain can swing hard into a fight-or-flight response similar to a panic attack."
+      },
+      {
+        "n": [
+          6
+        ],
+        "after": "has been linked to higher scores on a standard screening test for alcohol use disorder."
+      },
+      {
+        "n": [
+          7
+        ],
+        "after": "when they stop or significantly cut back on drinking."
+      },
+      {
+        "n": [
+          8
+        ],
+        "after": "compared with a 95% survival rate when DTs are treated."
       }
     ]
   },
