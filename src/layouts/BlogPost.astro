@@ -21,6 +21,7 @@ import { getPost, getAuthor, publishedPosts } from '../data/blog.js';
 import extras from '../data/blog-sources.js';
 import FAQS from '../data/blog-faqs.js';
 import BlogListen from '../components/BlogListen.astro';
+import BlogPrograms from '../components/BlogPrograms.astro';
 export interface Props { slug: string; toc?: [string, string][]; }
 const { slug, toc = [] } = Astro.props;
 const post = getPost(slug);
@@ -81,7 +82,7 @@ const PROGRAMS = {
   continuing: ['Continuing Care', '/programs/continuing-care/', "Aftercare and trusted step-down referrals. We don't disappear after discharge.", 'heart'],
 } as const;
 const lead = post.category === 'Dual Diagnosis' ? 'dual' : /vivitrol|naltrexone|ozempic/.test(slug) ? 'mat' : 'detox';
-const programs = [lead, ...(['detox', 'residential', 'dual', 'mat', 'continuing'] as const).filter((k) => k !== lead)].slice(0, 3).map((k) => PROGRAMS[k]);
+const programs = [lead, ...(['detox', 'residential', 'dual', 'mat', 'continuing'] as const).filter((k) => k !== lead)].map((k) => PROGRAMS[k]);
 
 // ---- insurance (the site's own carrier list, InsuranceBoard.astro)
 const insurers = [['aetna', 'Aetna'], ['anthem', 'Anthem'], ['bcbs', 'Blue Cross Blue Shield'], ['cigna', 'Cigna'], ['united-healthcare', 'UnitedHealthcare'], ['highmark', 'Highmark'], ['tricare', 'TRICARE'], ['triwest', 'TriWest']];
@@ -175,10 +176,7 @@ const share = [
             <>
               <Fragment set:html={s} />
               {i + 1 === atPrograms && (
-                <div class="bp-programs">
-                  <div class="bp-programs-head"><strong>How we can help</strong><a href="/programs/">All programs</a></div>
-                  <ul>{programs.map(([t, href, d, ico]) => <li><a class="pc" href={href}><span class="ic"><Icon name={ico} /></span><b>{t}</b><span class="d">{d}</span><span class="m">Learn more →</span></a></li>)}</ul>
-                </div>
+                <BlogPrograms programs={programs} />
               )}
               {i + 1 === atCovered && (
                 <div class="bp-covered">

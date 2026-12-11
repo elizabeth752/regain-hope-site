@@ -1,0 +1,44 @@
+---
+// "How we can help" programs row on every blog post: a self-moving carousel (same behaviour as
+// Red Rock / Corner Canyon). One card every 4s, loops, pauses on hover/focus/touch and off-screen,
+// no autoplay with prefers-reduced-motion. Scrollbar hidden; arrows for manual control.
+import Icon from './Icon.astro';
+interface Props { programs: readonly (readonly [string, string, string, string])[] }
+const { programs } = Astro.props;
+---
+<div class="bp-programs" data-bpg>
+  <div class="bp-programs-head">
+    <strong>How we can help</strong>
+    <div class="bp-programs-nav">
+      <button type="button" aria-label="Previous program" data-prev><span aria-hidden="true">&larr;</span></button>
+      <button type="button" aria-label="Next program" data-next><span aria-hidden="true">&rarr;</span></button>
+    </div>
+  </div>
+  <ul data-track>{programs.map(([t, href, d, ico]) => <li><a class="pc" href={href}><span class="ic"><Icon name={ico} /></span><b>{t}</b><span class="d">{d}</span><span class="m">Learn more →</span></a></li>)}</ul>
+  <a href="/programs/" class="bp-programs-all">All programs →</a>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-bpg]').forEach((root) => {
+    const t = root.querySelector<HTMLElement>('[data-track]')!;
+    const gap = () => parseFloat(getComputedStyle(t).columnGap) || 14;
+    const step = () => (t.querySelector<HTMLElement>('li')?.offsetWidth ?? 260) + gap();
+    const atEnd = () => t.scrollLeft + t.clientWidth >= t.scrollWidth - 4;
+    const next = () => (atEnd() ? t.scrollTo({ left: 0, behavior: 'smooth' }) : t.scrollBy({ left: step(), behavior: 'smooth' }));
+    const prev = () => (t.scrollLeft <= 4 ? t.scrollTo({ left: t.scrollWidth, behavior: 'smooth' }) : t.scrollBy({ left: -step(), behavior: 'smooth' }));
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let timer: number | undefined;
+    let paused = false;
+    let visible = false;
+    const stop = () => { if (timer) { window.clearInterval(timer); timer = undefined; } };
+    const start = () => { stop(); if (!reduce && !paused && visible) timer = window.setInterval(next, 4000); };
+    root.querySelector('[data-prev]')!.addEventListener('click', () => { prev(); start(); });
+    root.querySelector('[data-next]')!.addEventListener('click', () => { next(); start(); });
+    root.addEventListener('mouseenter', () => { paused = true; stop(); });
+    root.addEventListener('mouseleave', () => { paused = false; start(); });
+    root.addEventListener('focusin', () => { paused = true; stop(); });
+    root.addEventListener('focusout', () => { paused = false; start(); });
+    t.addEventListener('touchstart', () => { paused = true; stop(); }, { passive: true });
+    t.addEventListener('touchend', () => { paused = false; window.setTimeout(start, 3000); }, { passive: true });
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; visible ? start() : stop(); }, { threshold: 0.4 }).observe(root);
+  });
+</script>
