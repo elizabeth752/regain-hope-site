@@ -7,6 +7,9 @@
 // with the post's own next-step CTA (call button added), the programs row and "Are you covered?" between
 // sections → "Get Help For Yourself or A Loved One Today" → about the author → numbered sources → share →
 // disclaimer → Related Articles (3, with read time).
+// Added after review (Maria, 2026-12-11): "Listen to this article" (browser read-aloud) above the Key Takeaways, and
+// an FAQ (3 per post, written only from the post's own text, src/data/blog-faqs.js) after the closing CTA, with
+// FAQPage schema and its own contents link.
 // The body copy lives in each src/pages/blog/<slug>.astro and is not changed here. Key takeaways, source
 // links and the inline citation spots come from src/data/blog-sources.js; a citation whose anchor text
 // isn't found exactly once fails the build, so none goes missing silently.
@@ -16,6 +19,8 @@ import Layout from './Layout.astro';
 import Icon from '../components/Icon.astro';
 import { getPost, getAuthor, publishedPosts } from '../data/blog.js';
 import extras from '../data/blog-sources.js';
+import FAQS from '../data/blog-faqs.js';
+import BlogListen from '../components/BlogListen.astro';
 export interface Props { slug: string; toc?: [string, string][]; }
 const { slug, toc = [] } = Astro.props;
 const post = getPost(slug);
@@ -62,7 +67,9 @@ const atPrograms = Math.max(1, Math.min(Math.ceil(n / 2), atCovered - 1));
 // ---- contents (the post's own list; every id must exist)
 const ids = new Set([...html.matchAll(/<h2 id="([^"]+)"/g)].map((m) => m[1]));
 for (const [id] of toc) if (!ids.has(id)) throw new Error(`${slug}: contents link #${id} has no heading`);
-const tocAll = [...toc, ...(sources.length ? [['sources', 'Sources'] as [string, string]] : [])];
+const faqs: { q: string; a: string }[] = FAQS[slug] ?? [];
+if (!post.draft && faqs.length < 3) throw new Error(`${slug}: ${faqs.length} FAQs in blog-faqs.js, expected at least 3`);
+const tocAll = [...toc, ...(faqs.length ? [['faq', 'FAQ'] as [string, string]] : []), ...(sources.length ? [['sources', 'Sources'] as [string, string]] : [])];
 
 // ---- programs (the client's own names and pages, as on /programs/)
 const PROGRAMS = {
@@ -103,6 +110,7 @@ const schema = [
     { '@type': 'ListItem', position: 2, name: 'Blog', item: `${SITE}/blog/` },
     { '@type': 'ListItem', position: 3, name: post.title, item: url },
   ] },
+  ...(faqs.length ? [{ '@context': 'https://schema.org', '@type': 'FAQPage', '@id': `${url}#faq`, mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }] : []),
 ];
 const enc = encodeURIComponent;
 const share = [
@@ -153,6 +161,7 @@ const share = [
             <ol>{tocAll.map(([id, label]) => <li><a class="tl" href={`#${id}`}>{label}</a></li>)}</ol>
           </details>
         )}
+        <BlogListen minutes={minutes} title={post.title} />
         {takeaways.length > 0 && (
           <div class="bp-take">
             <h2 class="bp-box-k">Key Takeaways</h2>
@@ -190,6 +199,18 @@ const share = [
           <p>Our admissions team can answer your questions, verify your insurance and help you plan the next step. The call is free and confidential.</p>
           <div class="bp-closing-links"><a href={PHONE.href} class="btn btn-primary">Call {PHONE.display}</a><a href="/admissions/verify-insurance/" class="btn btn-outline">Verify Your Insurance</a><a href="/programs/" class="bp-closing-more">Compare our programs →</a></div>
         </div>
+
+        {faqs.length > 0 && (
+          <section class="bp-faq" id="faq" aria-labelledby="faq-h">
+            <h2 id="faq-h">Frequently Asked Questions</h2>
+            {faqs.map((f, i) => (
+              <details class="bp-faq-item" open={i === 0}>
+                <summary>{f.q}</summary>
+                <p>{f.a}</p>
+              </details>
+            ))}
+          </section>
+        )}
 
         <aside class="bp-author" aria-label="About the author">
           <img src={author.photo} alt={author.name} width="92" height="92" loading="lazy" />

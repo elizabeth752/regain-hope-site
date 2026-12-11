@@ -6,10 +6,10 @@ export default {
   "alcohol-blackout-what-is-it-and-why-does-it-happen": {
     "takeaways": [
       "An <b>en bloc blackout</b> is dense memory loss for part of the drinking episode, while a fragmentary blackout leaves broken, off-and-on memories. [[1]]",
-      "Around one third of adults who drink report <b>a blackout in the past year</b>, and roughly half of college students who drink have had one. [[4]]",
-      "<b>Women are more likely</b> to black out than men, and female sex raises blackout risk even after accounting for how much is consumed. [[5]]",
-      "People who have had six or more blackouts are <b>more than 2.5 times as likely</b> to experience an alcohol-related injury. [[6]]",
-      "Frequent blackouts have been linked to more <b>everyday memory lapses</b> and problems with day-to-day thinking. [[7]]"
+      "Around one third of adults who drink report <b>a blackout in the past year</b>, and roughly half of college students who drink have had one. [[3]]",
+      "<b>Women are more likely</b> to black out than men, because they reach a higher peak blood alcohol concentration, and reach it faster, for the same amount of alcohol. [[1]]",
+      "Among college students, those with six or more blackouts in a year were <b>about 70% more likely</b> to be treated in an emergency department. [[4]]",
+      "Frequent blackouts have been linked to more <b>everyday memory lapses</b> and problems with day-to-day thinking. [[5]]"
     ],
     "sources": [
       {
@@ -21,16 +21,8 @@ export default {
         "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11440320/"
       },
       {
-        "title": "Psychopharmacology — Spinetta, M. et al. (August 2008). Alcohol-induced retrograde memory impairment in rats: prevention by caffeine",
-        "url": "https://pubmed.ncbi.nlm.nih.gov/18758756/"
-      },
-      {
         "title": "Addictive Behaviors — Carey, K. et al. (September 2022). Use of protective behavioral strategies and blackout experience among mandated college students",
         "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11404676/"
-      },
-      {
-        "title": "PLOS One — Sanchez, Z. et al. (August 2015). Binge Drinking Associations with Patrons' Risk Behaviors and Alcohol Effects after Leaving a Nightclub: Sex Differences in the \"Balada com Ciência\" Portal Survey Study in Brazil",
-        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4545884/"
       },
       {
         "title": "Health Affairs — Mundt, M., Zakletskaia, L. (April 2012). Prevention For College Students Who Suffer Alcohol-Induced Blackouts Could Deter High-Cost Emergency Department Visits",
@@ -75,9 +67,9 @@ export default {
     "takeaways": [
       "A common way to make dabs uses butane, producing <b>butane hash oil</b>, which has much stronger effects than conventional cannabis flower. [[2]]",
       "<b>Inhaling hot vapor</b> can raise heart rate and blood pressure and cause a persistent cough, chest pain and lung injury. [[6]]",
-      "One analysis found <b>over 80% of concentrate samples</b> showed some form of contamination, such as solvents, pesticides, heavy metals or mold. [[9]]",
+      "One analysis found <b>over 80% of concentrate samples</b> were contaminated in some form, including residual solvents and pesticides. [[9]]",
       "<b>Dabs can be addictive</b>: among people who used cannabis in 2012–2013, roughly 3 in 10 met criteria for cannabis use disorder. [[10]]",
-      "<b>Cognitive Behavioral Therapy</b> has the strongest evidence for cannabis use disorder, and no medication is FDA-approved specifically for it. [[12]]"
+      "<b>Cognitive Behavioral Therapy</b>, especially combined with motivational enhancement, is among the best-evaluated treatments for cannabis use disorder, and no medication has been approved specifically for it. [[12]]"
     ],
     "sources": [
       {
@@ -610,7 +602,7 @@ export default {
         "n": [
           3
         ],
-        "after": "45% said mental health reasons, including anxiety, drove their decision to quit alcohol."
+        "after": "came up in 9 of the 21 studies reviewed."
       },
       {
         "n": [
@@ -875,7 +867,7 @@ export default {
   "what-is-dual-diagnosis": {
     "takeaways": [
       "<b>Dual diagnosis means having both</b> a substance use disorder and a mental health condition at the same time, also called co-occurring disorders. [[1]]",
-      "Roughly half of people with a mental health disorder will <b>experience a substance use disorder</b> at some point, and vice versa. [[1,2]]",
+      "About 35% of U.S. adults with a mental health disorder <b>also have a substance use disorder</b>, according to the 2023 National Survey on Drug Use and Health. [[2]]",
       "Substances may quiet symptoms short term, but they <b>deepen those symptoms</b> over time, which increases the urge to use. [[2]]",
       "Lasting recovery usually requires <b>treating both at once</b>, with one coordinated team. [[1,2]]",
       "Common pairings include <b>depression with alcohol use</b> and anxiety with stimulant use."
@@ -899,10 +891,9 @@ export default {
       },
       {
         "n": [
-          1,
           2
         ],
-        "after": "disorder will experience a substance use disorder at some point, and vice versa."
+        "after": "also have a substance use disorder, and many people with a substance use disorder also have another mental health condition."
       },
       {
         "n": [

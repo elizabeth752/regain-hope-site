@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 380" width="700" height="380" role="img" aria-labelledby="dd-title dd-desc">
   <title id="dd-title">Substance use disorder and mental health condition overlapping</title>
-  <desc id="dd-desc">Roughly half of people with a mental health disorder will also experience a substance use disorder at some point, and vice versa. Common pairings: depression with alcohol, anxiety with stimulants, PTSD with opioids.</desc>
+  <desc id="dd-desc">About 35% of U.S. adults with a mental health disorder also have a substance use disorder (2023 National Survey on Drug Use and Health). Common pairings: depression with alcohol, anxiety with stimulants, PTSD with opioids.</desc>
 
   <text x="350" y="34" text-anchor="middle" font-family="'Poppins', system-ui, sans-serif" font-size="13" font-weight="700" letter-spacing="1.5" fill="#6B496B">TWO CONDITIONS, ONE PERSON</text>
 
@@ -14,7 +14,7 @@
   <text x="500" y="90" text-anchor="middle" font-family="'Poppins', system-ui, sans-serif" font-size="14.5" font-weight="700" fill="#FFFFFF">MENTAL HEALTH</text>
   <text x="500" y="108" text-anchor="middle" font-family="'Poppins', system-ui, sans-serif" font-size="14.5" font-weight="700" fill="#FFFFFF">CONDITION</text>
 
-  <text x="350" y="172" text-anchor="middle" font-family="'Fraunces', Georgia, serif" font-size="40" font-weight="700" fill="#FFFFFF">~50%</text>
+  <text x="350" y="172" text-anchor="middle" font-family="'Fraunces', Georgia, serif" font-size="40" font-weight="700" fill="#FFFFFF">35%</text>
   <text x="350" y="196" text-anchor="middle" font-family="'Poppins', system-ui, sans-serif" font-size="12.5" font-weight="600" fill="#FFFFFF">DUAL DIAGNOSIS</text>
 
   <!-- example pairing chips -->

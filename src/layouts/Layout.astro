@@ -16,10 +16,12 @@ export interface Props {
   image?: string;
   noindex?: boolean;
 }
-const { title, description, schema, image = '/images/regain-05.jpeg', noindex = false } = Astro.props;
+const { title, description, schema, noindex = false } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
-const ogImage = new URL(image, Astro.site).href;
+// Share image = the logo card on every page (elev8 standard; logo inside the centered square, so square crops keep it).
+// `image` is still accepted from pages but no longer used for og:image.
+const ogImage = new URL('/images/brand/og-logo-card.jpg', Astro.site).href;
 
 // Responsive LCP preload — keep in sync with Hero <Picture> quality/widths
 const heroLcpWidths = [480, 720, 960];
@@ -75,6 +77,9 @@ const jsonld = [org, ...(schema ? (Array.isArray(schema) ? schema : [schema]) : 
   <meta property="og:description" content={description} />
   <meta property="og:url" content={canonical} />
   <meta property="og:image" content={ogImage} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Regain Hope Detox and Recovery Center logo" />
   <meta property="og:site_name" content="Regain Hope Detox and Recovery Center" />
   <meta name="twitter:card" content="summary_large_image" />
 
