@@ -25,7 +25,8 @@ export interface Props { slug: string; toc?: [string, string][]; }
 const { slug, toc = [] } = Astro.props;
 const post = getPost(slug);
 const author = getAuthor(post.author);
-const reviewer = author;
+// No "Clinically Reviewed by" line on Dr. Mileidys Gomez Gonzalez's own posts (user, 2026-12-11).
+const reviewer = post.author === 'gomez' ? null : author;
 const x = extras[slug] ?? { takeaways: [], sources: [], cites: [] };
 const SITE = 'https://www.regainhopedetox.com';
 const url = `${SITE}/blog/${slug}/`;
@@ -104,7 +105,7 @@ const schema = [
     mainEntityOfPage: url, articleSection: post.category,
     citation: sources.filter((s) => s.url).map((s) => s.url),
   },
-  { '@context': 'https://schema.org', '@type': 'WebPage', '@id': url, url, lastReviewed: iso, reviewedBy: { '@type': 'Person', name: reviewer.name, jobTitle: reviewer.role, url: `${SITE}/blog/author/${reviewer.slug}/` } },
+  { '@context': 'https://schema.org', '@type': 'WebPage', '@id': url, url, ...(reviewer ? { lastReviewed: iso, reviewedBy: { '@type': 'Person', name: reviewer.name, jobTitle: reviewer.role, url: `${SITE}/blog/author/${reviewer.slug}/` } } : {}) },
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE}/` },
     { '@type': 'ListItem', position: 2, name: 'Blog', item: `${SITE}/blog/` },
@@ -130,7 +131,7 @@ const share = [
           <p class="bp-meta"><span class="bp-cat">{post.category}</span><span class="dot" aria-hidden="true"></span><span>{minutes} min read</span></p>
           <div class="bp-bylines">
             <p class="bp-by"><img src={author.photo} alt="" width="48" height="48" /><span>By <a href={`/blog/author/${author.slug}/`}><strong>{author.name}</strong></a><span class="bar" aria-hidden="true">|</span><span class="date">Published {post.date}</span></span></p>
-            <p class="bp-rev"><Icon name="shield" size={16} /><span>Clinically Reviewed by <a href={`/blog/author/${reviewer.slug}/`}><strong>{reviewer.name}</strong></a></span></p>
+            {reviewer && <p class="bp-rev"><Icon name="shield" size={16} /><span>Clinically Reviewed by <a href={`/blog/author/${reviewer.slug}/`}><strong>{reviewer.name}</strong></a></span></p>}
           </div>
           <div class="bp-share"><span>Share:</span>{share.map(([label, href, svg]) => <a href={href} target="_blank" rel="noopener" aria-label={`Share on ${label}`}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={svg} /></a>)}</div>
         </div>
