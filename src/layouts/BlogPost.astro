@@ -1,99 +1,255 @@
 ---
+// Blog post layout, Recovery Reach format (ClickUp 1dfm34ych7r, 2026-12-11: the same update as Sprout,
+// Colorado Mental Health and Red Rock; guide https://recoveryreach.com/behavioral-health-blog-writing).
+// Order: hero (breadcrumb, title, category + read time, "By <author> | Published <date>", "Clinically
+// Reviewed by <reviewer>", share | post image) → sticky Table of Contents with the active section marked +
+// talk-to-admissions card (phones/tablets: contents accordion) → Key Takeaways (5, cited) → body sections
+// with the post's own next-step CTA (call button added), the programs row and "Are you covered?" between
+// sections → "Get Help For Yourself or A Loved One Today" → about the author → numbered sources → share →
+// disclaimer → Related Articles (3, with read time).
+// The body copy lives in each src/pages/blog/<slug>.astro and is not changed here. Key takeaways, source
+// links and the inline citation spots come from src/data/blog-sources.js; a citation whose anchor text
+// isn't found exactly once fails the build, so none goes missing silently.
+// Clinical review: each post's own author (user, 2026-12-11: "usa los mismos authors que aparecen"). Byline as in
+// the guide's sample: "By <author> | <date>" and "Clinically Reviewed by <reviewer>".
 import Layout from './Layout.astro';
-import { getPost, getAuthor, otherPosts } from '../data/blog.js';
-import { googleUrl as GBP, googleRating, googleReviewCount } from '../data/reviews.js';
+import Icon from '../components/Icon.astro';
+import { getPost, getAuthor, publishedPosts } from '../data/blog.js';
+import extras from '../data/blog-sources.js';
 export interface Props { slug: string; toc?: [string, string][]; }
 const { slug, toc = [] } = Astro.props;
 const post = getPost(slug);
 const author = getAuthor(post.author);
-const related = otherPosts(slug, 3);
+const reviewer = author;
+const x = extras[slug] ?? { takeaways: [], sources: [], cites: [] };
 const SITE = 'https://www.regainhopedetox.com';
 const url = `${SITE}/blog/${slug}/`;
-const insurers = ['aetna', 'cigna', 'bcbs', 'united-healthcare', 'anthem', 'tricare'];
-const schema = {
-  '@context': 'https://schema.org', '@type': 'BlogPosting',
-  headline: post.title, image: SITE + post.image, datePublished: post.date,
-  author: { '@type': 'Person', name: author.name },
-  publisher: { '@type': 'Organization', name: 'Regain Hope Detox and Recovery Center' },
-  mainEntityOfPage: url,
-};
+const PHONE = { display: '(818) 264-4388', href: 'tel:+18182644388' };
+
+// ---- body: rendered slot → citations → sources pulled out → split at each H2
+let html = await Astro.slots.render('default');
+const oldSources = [...(html.match(/<div class="bp-sources">[\s\S]*?<ol>([\s\S]*?)<\/ol>\s*<\/div>/)?.[1] ?? '').matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => m[1].trim());
+html = html.replace(/<div class="bp-sources">[\s\S]*?<\/ol>\s*<\/div>/, '');
+const sources = x.sources.length ? x.sources : oldSources.map((t) => ({ title: t, url: null }));
+if (x.sources.length && x.sources.length !== oldSources.length) throw new Error(`${slug}: ${x.sources.length} sources in blog-sources.js, ${oldSources.length} in the post`);
+const sup = (ns: number[]) => `<sup class="bp-cite">${ns.map((n) => `<a class="c" href="#src-${n}" aria-label="Source ${n}">${n}</a>`).join(',')}</sup>`;
+const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
+for (const c of x.cites) {
+  const re = new RegExp(esc(c.after), 'g');
+  const hits = [...html.matchAll(re)];
+  if (hits.length !== 1) throw new Error(`${slug}: citation ${c.n} anchor found ${hits.length}x: "${c.after}"`);
+  const end = hits[0].index! + hits[0][0].length;
+  html = html.slice(0, end) + sup(c.n) + html.slice(end);
+}
+// Citations some posts already carry as plain "[5]" / "[2, 4]" text become the same linked superscripts.
+html = html.replace(/\s?\[(\d+(?:\s*,\s*\d+)*)\]/g, (_m, l: string) => {
+  const ns = l.split(',').map((v) => +v.trim());
+  if (ns.some((k) => k < 1 || k > sources.length)) throw new Error(`${slug}: citation [${l}] has no matching source`);
+  return sup(ns);
+});
+// The post's own CTA = the next-step CTA; the template adds a call button next to its button.
+html = html.replace(/(<div class="bp-cta">[\s\S]*?<\/div>)(\s*)(<a [\s\S]*?<\/a>)(\s*<\/div>)/, `$1$2<div class="bp-cta-btns">$3<a href="${PHONE.href}" class="btn bp-cta-call">Call ${PHONE.display}</a></div>$4`);
+if (!html.includes('bp-cta-btns')) throw new Error(`${slug}: next-step CTA not found`);
+const takeaways = x.takeaways.map((t: string) => t.replace(/\s?\[\[(\d+(?:\s*,\s*\d+)*)\]\]/g, (_m: string, l: string) => sup(l.split(',').map((v) => +v.trim()))));
+const cuts = [...html.matchAll(/<h2[\s>]/g)].map((m) => m.index!);
+const intro = cuts.length ? html.slice(0, cuts[0]) : html;
+const sections = cuts.map((c, i) => html.slice(c, cuts[i + 1] ?? html.length));
+const n = sections.length;
+// Programs row near the middle, "Are you covered?" before the last section; never in the same spot.
+const atCovered = n >= 3 ? n - 1 : n;
+const atPrograms = Math.max(1, Math.min(Math.ceil(n / 2), atCovered - 1));
+
+// ---- contents (the post's own list; every id must exist)
+const ids = new Set([...html.matchAll(/<h2 id="([^"]+)"/g)].map((m) => m[1]));
+for (const [id] of toc) if (!ids.has(id)) throw new Error(`${slug}: contents link #${id} has no heading`);
+const tocAll = [...toc, ...(sources.length ? [['sources', 'Sources'] as [string, string]] : [])];
+
+// ---- programs (the client's own names and pages, as on /programs/)
+const PROGRAMS = {
+  detox: ['Medical Detox', '/programs/medical-detox/', '24/7 physician-supervised, medically managed withdrawal, the safe first step.', 'detox'],
+  residential: ['Residential Treatment', '/programs/residential-treatment/', 'Live-in care in a comfortable, home-like setting after detox.', 'home'],
+  dual: ['Dual Diagnosis', '/programs/dual-diagnosis-treatment/', 'Addiction and co-occurring mental health, treated together.', 'dual'],
+  mat: ['Medication-Assisted Treatment', '/programs/medication-assisted-treatment/', 'Vivitrol & FDA-approved medications to ease withdrawal and prevent relapse.', 'mat'],
+  continuing: ['Continuing Care', '/programs/continuing-care/', "Aftercare and trusted step-down referrals. We don't disappear after discharge.", 'heart'],
+} as const;
+const lead = post.category === 'Dual Diagnosis' ? 'dual' : /vivitrol|naltrexone|ozempic/.test(slug) ? 'mat' : 'detox';
+const programs = [lead, ...(['detox', 'residential', 'dual', 'mat', 'continuing'] as const).filter((k) => k !== lead)].slice(0, 3).map((k) => PROGRAMS[k]);
+
+// ---- insurance (the site's own carrier list, InsuranceBoard.astro)
+const insurers = [['aetna', 'Aetna'], ['anthem', 'Anthem'], ['bcbs', 'Blue Cross Blue Shield'], ['cigna', 'Cigna'], ['united-healthcare', 'UnitedHealthcare'], ['highmark', 'Highmark'], ['tricare', 'TRICARE'], ['triwest', 'TriWest']];
+
+// ---- related: same category first, then the newest of the rest
+const others = publishedPosts.filter((p) => p.slug !== slug);
+const related = [...others.filter((p) => p.category === post.category), ...others.filter((p) => p.category !== post.category)].slice(0, 3);
+
+// Reading time of other posts (related cards), from their page files.
+const raw = import.meta.glob('../pages/blog/*.astro', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const readOf = (s: string) => { const r = raw[`../pages/blog/${s}.astro`] ?? ''; const body = r.split(/<BlogPost[^>]*>/)[1]?.split('<div class="bp-sources">')[0] ?? ''; return Math.max(1, Math.round(body.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length / 230)); };
+const words = html.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
+const minutes = Math.max(1, Math.round(words / 230));
+const iso = new Date(`${post.date} 12:00 UTC`).toISOString().slice(0, 10);
+const schema = [
+  {
+    '@context': 'https://schema.org', '@type': 'BlogPosting', '@id': `${url}#article`,
+    headline: post.title, description: post.excerpt, image: SITE + post.image, datePublished: iso, dateModified: iso,
+    author: { '@type': 'Person', name: author.name, jobTitle: author.role, url: `${SITE}/blog/author/${author.slug}/` },
+    publisher: { '@type': 'Organization', name: 'Regain Hope Detox and Recovery Center', url: SITE },
+    mainEntityOfPage: url, articleSection: post.category,
+    citation: sources.filter((s) => s.url).map((s) => s.url),
+  },
+  { '@context': 'https://schema.org', '@type': 'WebPage', '@id': url, url, lastReviewed: iso, reviewedBy: { '@type': 'Person', name: reviewer.name, jobTitle: reviewer.role, url: `${SITE}/blog/author/${reviewer.slug}/` } },
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE}/` },
+    { '@type': 'ListItem', position: 2, name: 'Blog', item: `${SITE}/blog/` },
+    { '@type': 'ListItem', position: 3, name: post.title, item: url },
+  ] },
+];
+const enc = encodeURIComponent;
+const share = [
+  ['Facebook', `https://www.facebook.com/sharer/sharer.php?u=${enc(url)}`, '<path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v7h4v-7h3l1-4h-4V8z"/>'],
+  ['X', `https://twitter.com/intent/tweet?url=${enc(url)}&text=${enc(post.title)}`, '<path d="M4 4l16 16M20 4L4 20"/>'],
+  ['LinkedIn', `https://www.linkedin.com/sharing/share-offsite/?url=${enc(url)}`, '<rect x="3" y="9" width="4" height="12"/><circle cx="5" cy="5" r="2"/><path d="M11 21V9h4v2a4 4 0 0 1 6 3v7h-4v-6a2 2 0 0 0-4 0v6z"/>'],
+  ['Email', `mailto:?subject=${enc(post.title)}&body=${enc(url)}`, '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'],
+];
 ---
 <Layout title={`${post.title} | Regain Hope Detox and Recovery Center`} description={post.excerpt} image={post.image} schema={schema} noindex={!!post.draft}>
   <article class="blogpost">
     <section class="bp-hero">
-      <header class="bp-head">
-        <span class="pill">{post.category}</span>
-        <h1>{post.title}</h1>
-      </header>
-    </section>
-    <div class="bp-byline">
-      <img src={author.photo} alt={author.name} width="54" height="54" loading="lazy" />
-      <div class="who">
-        <div class="nm">{author.name}</div>
-        <div class="role">{author.role}</div>
-        <a href={`/blog/author/${author.slug}/`}>Read full bio →</a>
-      </div>
-      <div class="share">
-        <span>Share:</span>
-        <a href={`https://www.facebook.com/sharer/sharer.php?u=${url}`} target="_blank" rel="noopener"><span aria-hidden="true">f</span><span class="sr-only">Share on Facebook</span></a>
-        <a href={`https://twitter.com/intent/tweet?url=${url}`} target="_blank" rel="noopener"><span aria-hidden="true">𝕏</span><span class="sr-only">Share on X</span></a>
-        <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${url}`} target="_blank" rel="noopener"><span aria-hidden="true">in</span><span class="sr-only">Share on LinkedIn</span></a>
-      </div>
-    </div>
-
-    <div class="bp-body">
-      <aside class="bp-side">
-        {toc.length > 0 && (
-          <div class="bp-card bp-toc">
-            <h4>Table of Contents</h4>
-            {toc.map(([id, label]) => <a href={`#${id}`}>{label}</a>)}
+      <div class="container bp-hero-in">
+        <div>
+          <nav class="bp-crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><a href="/blog/">Blog</a><span aria-hidden="true">›</span><span aria-current="page">{post.title}</span></nav>
+          <h1>{post.title}</h1>
+          <p class="bp-meta"><span class="bp-cat">{post.category}</span><span class="dot" aria-hidden="true"></span><span>{minutes} min read</span></p>
+          <div class="bp-bylines">
+            <p class="bp-by"><img src={author.photo} alt="" width="48" height="48" /><span>By <a href={`/blog/author/${author.slug}/`}><strong>{author.name}</strong></a><span class="bar" aria-hidden="true">|</span><span class="date">Published {post.date}</span></span></p>
+            <p class="bp-rev"><Icon name="shield" size={16} /><span>Clinically Reviewed by <a href={`/blog/author/${reviewer.slug}/`}><strong>{reviewer.name}</strong></a></span></p>
           </div>
+          <div class="bp-share"><span>Share:</span>{share.map(([label, href, svg]) => <a href={href} target="_blank" rel="noopener" aria-label={`Share on ${label}`}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={svg} /></a>)}</div>
+        </div>
+        <figure class="bp-hero-art"><img src={post.image} alt={post.title} width="1200" height="630" fetchpriority="high" /></figure>
+      </div>
+    </section>
+
+    <div class="container bp-grid">
+      <aside class="bp-side">
+        {tocAll.length > 1 && (
+          <nav class="bp-toc" aria-label="Table of contents" data-toc>
+            <span class="bp-box-k">Table of Contents</span>
+            <ol>{tocAll.map(([id, label]) => <li><a class="tl" href={`#${id}`}>{label}</a></li>)}</ol>
+          </nav>
         )}
-        <div class="bp-side-cta">
-          <h4>Check your coverage</h4>
-          <p>Most PPO plans are accepted. Free &amp; confidential.</p>
-          <a href="/admissions/verify-insurance/" class="btn btn-gold" style="width:100%;">Verify Insurance</a>
+        <div class="bp-talk">
+          <strong>Talk with our admissions team</strong>
+          <p>Free and confidential. Physician-led detox in Burbank, serving Los Angeles.</p>
+          <a href={PHONE.href} class="btn btn-ghost">Call {PHONE.display}</a>
+          <a href="/admissions/verify-insurance/" class="bp-talk-v">Verify your insurance</a>
         </div>
-        <div class="bp-card">
-          <h4>We accept insurance</h4>
-          <div class="ins-mini">{insurers.map((f) => <img src={`/images/logos/insurance/${f}.svg`} alt={f} loading="lazy" />)}</div>
-        </div>
-        <div class="bp-card">
-          <div class="rev-badge"><span class="g">G</span><div><div class="stars">★★★★★</div><a href={GBP} target="_blank" rel="noopener" style="font-size:13px;">{googleRating} · {googleReviewCount} reviews on Google</a></div></div>
-        </div>
-        <a href="/contact/" class="btn btn-outline" style="width:100%;text-align:center;">Contact Us</a>
       </aside>
 
-      <div class="bp-main rich">
-        <slot />
+      <div class="bp-article">
+        {tocAll.length > 1 && (
+          <details class="bp-toc-m">
+            <summary>Table of Contents</summary>
+            <ol>{tocAll.map(([id, label]) => <li><a class="tl" href={`#${id}`}>{label}</a></li>)}</ol>
+          </details>
+        )}
+        {takeaways.length > 0 && (
+          <div class="bp-take">
+            <h2 class="bp-box-k">Key Takeaways</h2>
+            <ul>{takeaways.map((t) => <li set:html={t} />)}</ul>
+          </div>
+        )}
+        <div class="bp-content rich">
+          <Fragment set:html={intro} />
+          {sections.map((s, i) => (
+            <>
+              <Fragment set:html={s} />
+              {i + 1 === atPrograms && (
+                <div class="bp-programs">
+                  <div class="bp-programs-head"><strong>How we can help</strong><a href="/programs/">All programs</a></div>
+                  <ul>{programs.map(([t, href, d, ico]) => <li><a class="pc" href={href}><span class="ic"><Icon name={ico} /></span><b>{t}</b><span class="d">{d}</span><span class="m">Learn more →</span></a></li>)}</ul>
+                </div>
+              )}
+              {i + 1 === atCovered && (
+                <div class="bp-covered">
+                  <div>
+                    <strong class="t">Are you covered?</strong>
+                    <p class="s">We Accept Most Major Insurance Companies.</p>
+                    <p>Checking your benefits is free and confidential, and you can check for someone you love.</p>
+                    <a href="/admissions/verify-insurance/" class="btn btn-primary">Verify Your Insurance</a>
+                  </div>
+                  <ul>{insurers.map(([f, alt]) => <li><span><img src={`/images/logos/insurance/${f}.svg`} alt={alt} width="96" height="30" loading="lazy" /></span></li>)}</ul>
+                </div>
+              )}
+            </>
+          ))}
+        </div>
+
+        <div class="bp-closing">
+          <h2>Get Help For Yourself or A Loved One Today</h2>
+          <p>Our admissions team can answer your questions, verify your insurance and help you plan the next step. The call is free and confidential.</p>
+          <div class="bp-closing-links"><a href={PHONE.href} class="btn btn-primary">Call {PHONE.display}</a><a href="/admissions/verify-insurance/" class="btn btn-outline">Verify Your Insurance</a><a href="/programs/" class="bp-closing-more">Compare our programs →</a></div>
+        </div>
 
         <aside class="bp-author" aria-label="About the author">
-          <img src={author.photo} alt={author.name} width="96" height="96" loading="lazy" />
+          <img src={author.photo} alt={author.name} width="92" height="92" loading="lazy" />
           <div class="ba-text">
-            <span class="ba-eyebrow">About the author</span>
             <div class="ba-name">{author.name}</div>
             <div class="ba-role">{author.role}</div>
             {author.bio.map((para) => <p>{para}</p>)}
             <a href={`/blog/author/${author.slug}/`} class="ba-link">Read full bio →</a>
           </div>
         </aside>
+
+        {sources.length > 0 && (
+          <div class="bp-sources" id="sources">
+            <h2>Sources <span class="n">{sources.length}</span></h2>
+            <ol>{sources.map((s, i) => <li id={`src-${i + 1}`}>{s.url ? <a href={s.url} target="_blank" rel="noopener">{s.title}</a> : <span set:html={s.title} />}</li>)}</ol>
+          </div>
+        )}
+        <div class="bp-share bp-share-end"><span>Share this article:</span>{share.map(([label, href, svg]) => <a href={href} target="_blank" rel="noopener" aria-label={`Share on ${label}`}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={svg} /></a>)}</div>
+        <div class="bp-notes">
+          <p><Icon name="shield" size={18} /><span>This article is for general information and is not medical advice. Talk with a licensed provider about your own situation.</span></p>
+          <p><Icon name="phone" size={18} /><span>If you are in crisis, call or text 988, or call 911 in an emergency.</span></p>
+        </div>
       </div>
     </div>
 
-    <section class="bg-cream"><div class="container">
-      <div class="sec-head" style="margin-bottom:32px;"><span class="eyebrow">Keep reading</span><h2>Popular articles</h2></div>
-      <div class="postgrid">
-        {related.map((p) => { const a = getAuthor(p.author); return (
-          <a class="postcard" href={`/blog/${p.slug}/`}>
-            <img class="ph" src={p.image} alt={p.title} loading="lazy" />
-            <div class="bd">
-              <div class="cat">{p.category}</div>
-              <h3>{p.title}</h3>
-              <div class="pmeta"><img src={a.photo} alt={a.name} /><div><div class="a">{a.name}</div><div class="d">{p.date}</div></div></div>
-            </div>
-          </a>
-        ); })}
+    <section class="bp-related">
+      <div class="container">
+        <div class="bp-related-head"><h2>Related Articles</h2><a href="/blog/">All articles →</a></div>
+        <div class="postgrid">
+          {related.map((p) => (
+            <a class="postcard" href={`/blog/${p.slug}/`}>
+              <img class="ph" src={p.image} alt="" loading="lazy" />
+              <div class="bd">
+                <div class="cat">{p.category}</div>
+                <h3>{p.title}</h3>
+                <p class="ex">{p.excerpt}</p>
+                <span class="rt">{readOf(p.slug)} min read →</span>
+              </div>
+            </a>
+          ))}
+        </div>
       </div>
-    </div></section>
+    </section>
   </article>
 </Layout>
+
+<script>
+  // Contents: mark the section being read.
+  const toc = document.querySelector<HTMLElement>('[data-toc]');
+  if (toc) {
+    const links = new Map([...toc.querySelectorAll<HTMLAnchorElement>('a')].map((l) => [l.hash.slice(1), l]));
+    const heads = [...links.keys()].map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
+    const mark = () => {
+      let cur = heads[0];
+      for (const h of heads) if (h.getBoundingClientRect().top < 150) cur = h;
+      links.forEach((l, id) => l.classList.toggle('is-active', id === cur?.id));
+    };
+    addEventListener('scroll', mark, { passive: true });
+    mark();
+  }
+  // Phones: close the contents accordion after choosing a section.
+  document.querySelectorAll<HTMLAnchorElement>('.bp-toc-m a').forEach((l) => l.addEventListener('click', () => l.closest('details')?.removeAttribute('open')));
+</script>
