@@ -31,6 +31,7 @@ export default defineConfig({
           '/privacy/',
           '/notice-of-privacy-practices/',
           '/terms-of-use/',
+          '/payment-cancellation-and-refund-policy/',
           '/your-privacy-choices/',
           ...draftBlogPaths,
         ].some((path) => page.endsWith(path)),
