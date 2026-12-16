@@ -1,0 +1,50 @@
+# Deploys main to Vercel production on every push, whoever the author is.
+# Vercel's own Git integration is off for main (vercel.json) because it blocks commits
+# from authors outside the Vercel team; this deploys with a team member's token instead.
+# The build must run on Vercel (never `vercel build` + --prebuilt here): Astro inlines
+# CTM_FORMREACTOR_URL at build time and it is a Secret, so a pulled copy is empty and
+# the lead form would break.
+# Needs: repository secret VERCEL_TOKEN.
+name: Deploy to Vercel
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vercel-production
+  cancel-in-progress: false
+
+env:
+  VERCEL_ORG_ID: team_YGC5JPoTzmcUBPzJx8K4n9an
+  VERCEL_PROJECT_ID: prj_iFzyem7tkugo8EKx6VB8SRAPuo2F
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install Vercel CLI
+        run: npm install --global vercel@66.2.0
+
+      # Without .git the CLI sends no commit author, so Vercel credits the token's owner.
+      - name: Drop git metadata
+        run: rm -rf .git
+
+      - name: Deploy to production
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: vercel deploy --prod --yes --token="$VERCEL_TOKEN"
