@@ -19,11 +19,12 @@ export interface Props {
 const { title, description, schema, noindex = false } = Astro.props;
 // Keep the title tag at 70 characters or less (Semrush "long title", Dec 2026). Pages pass the full
 // " | Regain Hope Detox and Recovery Center" ending; when that makes it too long, the short brand
-// " | Regain Hope Detox" is used, and the page title alone if even that does not fit.
+// " | Regain Hope Detox" or " | Regain Hope" is used, and the page title alone if even that does not fit.
 const BRAND = ' | Regain Hope Detox and Recovery Center';
 const base = title.endsWith(BRAND) ? title.slice(0, -BRAND.length) : null;
 const pageTitle = title.length <= 70 || base === null ? title
-  : `${base} | Regain Hope Detox`.length <= 70 ? `${base} | Regain Hope Detox` : base;
+  : `${base} | Regain Hope Detox`.length <= 70 ? `${base} | Regain Hope Detox`
+  : `${base} | Regain Hope`.length <= 70 ? `${base} | Regain Hope` : base;
 
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 // Share image = the logo card on every page (elev8 standard; logo inside the centered square, so square crops keep it).
