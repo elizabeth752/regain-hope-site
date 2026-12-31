@@ -61,6 +61,7 @@ export const posts = [
   {
     slug: 'copay-vs-coinsurance-what-you-will-actually-pay-for-treatment',
     title: 'Copay vs Coinsurance: What You Will Actually Pay for Treatment',
+    seoTitle: 'Copay vs Coinsurance for Treatment | Regain Hope Detox',
     category: 'Insurance',
     author: 'gomez',
     date: 'November 19, 2026',
@@ -70,6 +71,7 @@ export const posts = [
   {
     slug: 'vivitrol-shot-how-it-works-and-how-long-it-lasts',
     title: 'The Vivitrol Shot: How It Works for Alcohol and How Long It Lasts',
+    seoTitle: 'Vivitrol Shot for Alcohol: How Long It Lasts | Regain Hope Detox',
     category: 'Alcohol',
     author: 'gomez',
     date: 'November 11, 2026',
@@ -115,6 +117,7 @@ export const posts = [
   {
     slug: 'gas-station-heroin-what-is-it-and-is-it-dangerous',
     title: 'Gas Station Heroin: What Is It and Is It Dangerous?',
+    seoTitle: 'Gas Station Heroin: Is It Dangerous? | Regain Hope Detox',
     category: 'Opioids',
     author: 'gomez',
     date: 'September 23, 2026',
@@ -151,6 +154,7 @@ export const posts = [
   {
     slug: 'alcohol-blackout-what-is-it-and-why-does-it-happen',
     title: 'Alcohol Blackout: What Is It and Why Does It Happen?',
+    seoTitle: 'Alcohol Blackouts: Why They Happen | Regain Hope Detox',
     category: 'Alcohol',
     author: 'gomez',
     date: 'July 14, 2026',
@@ -160,6 +164,7 @@ export const posts = [
   {
     slug: 'how-long-does-alcohol-detox-take',
     title: 'How Long Does Alcohol Detox Take? A Day-by-Day Timeline',
+    seoTitle: 'Alcohol Detox Timeline: How Long It Takes | Regain Hope Detox',
     category: 'Alcohol',
     author: 'gomez',
     date: 'June 12, 2026',
@@ -178,6 +183,7 @@ export const posts = [
   {
     slug: 'what-is-dual-diagnosis',
     title: 'What Is Dual Diagnosis, and Why Treating Both Matters',
+    seoTitle: 'Dual Diagnosis: Why Treating Both Matters | Regain Hope Detox',
     category: 'Dual Diagnosis',
     author: 'nora',
     date: 'June 3, 2026',

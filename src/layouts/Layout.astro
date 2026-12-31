@@ -17,6 +17,13 @@ export interface Props {
   noindex?: boolean;
 }
 const { title, description, schema, noindex = false } = Astro.props;
+// Keep the title tag at 70 characters or less (Semrush "long title", Dec 2026). Pages pass the full
+// " | Regain Hope Detox and Recovery Center" ending; when that makes it too long, the short brand
+// " | Regain Hope Detox" is used, and the page title alone if even that does not fit.
+const BRAND = ' | Regain Hope Detox and Recovery Center';
+const base = title.endsWith(BRAND) ? title.slice(0, -BRAND.length) : null;
+const pageTitle = title.length <= 70 || base === null ? title
+  : `${base} | Regain Hope Detox`.length <= 70 ? `${base} | Regain Hope Detox` : base;
 
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 // Share image = the logo card on every page (elev8 standard; logo inside the centered square, so square crops keep it).
@@ -65,7 +72,7 @@ const jsonld = [org, ...(schema ? (Array.isArray(schema) ? schema : [schema]) : 
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-  <title>{title}</title>
+  <title>{pageTitle}</title>
   <meta name="description" content={description} />
   <link rel="canonical" href={canonical} />
   {noindex && <meta name="robots" content="noindex, nofollow" />}
@@ -73,7 +80,7 @@ const jsonld = [org, ...(schema ? (Array.isArray(schema) ? schema : [schema]) : 
 
   <!-- Open Graph / Twitter -->
   <meta property="og:type" content="website" />
-  <meta property="og:title" content={title} />
+  <meta property="og:title" content={pageTitle} />
   <meta property="og:description" content={description} />
   <meta property="og:url" content={canonical} />
   <meta property="og:image" content={ogImage} />

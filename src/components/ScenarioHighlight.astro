@@ -29,8 +29,8 @@ const {
     <p set:html={intro}></p>
   </div>
   <div class="vs">
-    <div class="vs-col vs-bad"><h4>{badTitle}</h4><ul>{bad.map((b) => <li>{b}</li>)}</ul></div>
-    <div class="vs-col vs-good"><h4>{goodTitle}</h4><ul>{good.map((g) => <li>{g}</li>)}</ul></div>
+    <div class="vs-col vs-bad"><h4 aria-level="3">{badTitle}</h4><ul>{bad.map((b) => <li>{b}</li>)}</ul></div>
+    <div class="vs-col vs-good"><h4 aria-level="3">{goodTitle}</h4><ul>{good.map((g) => <li>{g}</li>)}</ul></div>
   </div>
   <div class="grid3 scenarios">
     {scenarios.map(([ico, moment, text]) => (
